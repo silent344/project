@@ -16,7 +16,9 @@ class TodaysBirthdayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final age = AgeCalculator.calculateAge(member.primaryBirthday!);
+    final dob = member.primaryBirthday;
+    if (dob == null) return const SizedBox.shrink();
+    final age = AgeCalculator.calculateAge(dob);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -115,19 +117,27 @@ class UpcomingBirthdayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final birthdayInfo = AgeCalculator.calculateUpcomingBirthday(member.primaryBirthday!);
-    final dayMonth = AppDateFormatter.formatDayMonth(member.primaryBirthday!);
+    final dob = member.primaryBirthday;
+    if (dob == null) return const SizedBox.shrink();
+    final birthdayInfo = AgeCalculator.calculateUpcomingBirthday(dob);
+    final dayMonth = AppDateFormatter.formatDayMonth(dob);
 
     return Container(
       width: 170,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+          color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1E2238).withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -157,8 +167,10 @@ class UpcomingBirthdayCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       member.name,
-                      style: theme.textTheme.titleSmall?.copyWith(
+                      style: const TextStyle(
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E2238),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -166,8 +178,9 @@ class UpcomingBirthdayCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       dayMonth,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFFF6B6B),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -177,14 +190,16 @@ class UpcomingBirthdayCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Divider(height: 8),
+                    Divider(height: 8, color: const Color(0xFF1E2238).withValues(alpha: 0.08)),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
                             'Turns ${birthdayInfo.turningAge}',
-                            style: theme.textTheme.labelSmall?.copyWith(
+                            style: const TextStyle(
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
+                              color: Color(0xFF6B7280),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -195,8 +210,8 @@ class UpcomingBirthdayCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: birthdayInfo.daysRemaining <= 7
-                                ? Colors.red.shade50
-                                : theme.colorScheme.primaryContainer,
+                                ? const Color(0xFFFFF0ED)
+                                : const Color(0xFFF3F4F6),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -207,8 +222,8 @@ class UpcomingBirthdayCard extends StatelessWidget {
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: birthdayInfo.daysRemaining <= 7
-                                  ? Colors.red.shade700
-                                  : theme.colorScheme.onPrimaryContainer,
+                                  ? const Color(0xFFFF6B6B)
+                                  : const Color(0xFF6B7280),
                             ),
                           ),
                         ),

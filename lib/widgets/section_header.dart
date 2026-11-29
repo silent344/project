@@ -22,7 +22,7 @@ class SectionHeader extends StatelessWidget {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: Color(0xFF1E2238),
             ),
           ),
           if (onSeeAll != null)
@@ -33,7 +33,7 @@ class SectionHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF00D4FF),
+                  color: Color(0xFFFF6B6B),
                 ),
               ),
             ),

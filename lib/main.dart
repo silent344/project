@@ -1,31 +1,34 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'controllers/family_controller.dart';
-import 'screens/main_navigation_shell.dart';
 import 'services/notification_service.dart';
+import 'services/web_notification_helper.dart';
+import 'widgets/celebration_notification_banner.dart';
 import 'widgets/family_scope.dart';
 import 'services/storage_service.dart';
-import 'services/supabase_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Supabase
-  await Supabase.initialize(
-    url: 'https://oplaqlfvbblxhhfrvklz.supabase.co',
-    publishableKey:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wbGFxbGZ2YmJseGhoZnJ2a2x6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5NDA3OTgsImV4cCI6MjEwMzUxNjc5OH0.q-x0f-yAssB3gFsUuwUIbvjRktQXbeMwrCFtanbSagE',
-  );
-
   final notificationService = NotificationService();
   await notificationService.initialize();
 
+  if (kIsWeb) {
+    WebNotificationHelper.setOnNotificationTriggered((title, body) {
+      CelebrationBanner.showGlobal(
+        title: title.isNotEmpty ? title : "🎉 Special Day Reminder!",
+        body: body.isNotEmpty
+            ? body
+            : "Don't forget to celebrate and send warm wishes. 💖",
+      );
+    });
+  }
+
   final storageService = StorageService();
-  final supabaseService = SupabaseService();
   final familyController = FamilyController(
     storageService,
-    supabaseService,
     notificationService,
   );
   runApp(FamilyDobApp(controller: familyController));
@@ -41,27 +44,30 @@ class FamilyDobApp extends StatelessWidget {
     return FamilyScope(
       controller: controller,
       child: MaterialApp(
-        title: 'Family DOB & Special Dates',
+        navigatorKey: CelebrationBanner.globalNavigatorKey,
+        title: 'Special Remainder',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
-          scaffoldBackgroundColor: const Color(0xFF0A0E27),
+          scaffoldBackgroundColor: const Color(0xFFFFF0EE),
           colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF00D4FF),
-            primary: const Color(0xFF00D4FF),
-            surface: const Color(0xFF131B3A),
-            brightness: Brightness.dark,
+            seedColor: const Color(0xFFFF6B6B),
+            primary: const Color(0xFFFF6B6B),
+            surface: Colors.white,
+            brightness: Brightness.light,
           ),
           appBarTheme: const AppBarTheme(
             centerTitle: false,
             elevation: 0,
-            backgroundColor: Color(0xFF0A0E27),
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
-            iconTheme: IconThemeData(color: Colors.white),
+            systemOverlayStyle: SystemUiOverlayStyle.dark,
+            iconTheme: IconThemeData(color: Color(0xFF1E2238)),
             titleTextStyle: TextStyle(
-              color: Colors.white,
+              color: Color(0xFF1E2238),
               fontSize: 20,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
           cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.zero),
@@ -69,6 +75,7 @@ class FamilyDobApp extends StatelessWidget {
             builders: {
               TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
               TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+              TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
             },
           ),
         ),

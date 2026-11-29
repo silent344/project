@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../controllers/family_controller.dart';
+import '../widgets/app_background.dart';
 import '../widgets/app_bottom_nav_bar.dart';
 import '../widgets/family_scope.dart';
 import '../widgets/member_list_item.dart';
@@ -44,7 +46,9 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
   void _showSortFilterModal(BuildContext context, FamilyController controller) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0A0E27),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -54,8 +58,9 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
             final relations = controller.existingRelations;
 
             return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,10 +73,7 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            shadows: [
-                              Shadow(color: Color(0xFF00D4FF), blurRadius: 4),
-                            ],
+                            color: Color(0xFF1E2238),
                           ),
                         ),
                         TextButton(
@@ -80,13 +82,13 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                             _searchController.clear();
                             Navigator.pop(ctx);
                           },
-                          child: const Text('Reset'),
+                          child: const Text('Reset', style: TextStyle(color: Color(0xFFFF6B6B))),
                         ),
                       ],
                     ),
-                    const Divider(color: Colors.white24),
+                    Divider(color: const Color(0xFF1E2238).withValues(alpha: 0.08)),
                     const SizedBox(height: 8),
-                    const Text('Sort By', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white)),
+                    const Text('Sort By', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1E2238))),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -94,11 +96,11 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                       children: SortOption.values.map((option) {
                         final isSelected = controller.sortOption == option;
                         return ChoiceChip(
-                          label: Text(option.label, style: TextStyle(fontSize: 12, color: isSelected ? const Color(0xFF0A0E27) : Colors.white)),
+                          label: Text(option.label, style: TextStyle(fontSize: 12, color: isSelected ? Colors.white : const Color(0xFF1E2238))),
                           selected: isSelected,
-                          selectedColor: const Color(0xFF00D4FF),
-                          backgroundColor: const Color(0xFF131B3A),
-                          side: BorderSide(color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                          selectedColor: const Color(0xFFFF6B6B),
+                          backgroundColor: const Color(0xFFF3F4F6),
+                          side: BorderSide(color: isSelected ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                           onSelected: (selected) {
                             if (selected) {
                               controller.setSortOption(option);
@@ -110,18 +112,18 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                     ),
                     if (relations.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      const Text('Filter by Relation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white)),
+                      const Text('Filter by Relation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF1E2238))),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           ChoiceChip(
-                            label: Text('All Relations', style: TextStyle(fontSize: 12, color: controller.selectedRelationFilter == null ? const Color(0xFF0A0E27) : Colors.white)),
+                            label: Text('All Relations', style: TextStyle(fontSize: 12, color: controller.selectedRelationFilter == null ? Colors.white : const Color(0xFF1E2238))),
                             selected: controller.selectedRelationFilter == null,
-                            selectedColor: const Color(0xFF00D4FF),
-                            backgroundColor: const Color(0xFF131B3A),
-                            side: BorderSide(color: controller.selectedRelationFilter == null ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                            selectedColor: const Color(0xFFFF6B6B),
+                            backgroundColor: const Color(0xFFF3F4F6),
+                            side: BorderSide(color: controller.selectedRelationFilter == null ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                             onSelected: (selected) {
                               if (selected) {
                                 controller.setRelationFilter(null);
@@ -132,11 +134,11 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                           ...relations.map((rel) {
                             final isSelected = controller.selectedRelationFilter == rel;
                             return ChoiceChip(
-                              label: Text(rel, style: TextStyle(fontSize: 12, color: isSelected ? const Color(0xFF0A0E27) : Colors.white)),
+                              label: Text(rel, style: TextStyle(fontSize: 12, color: isSelected ? Colors.white : const Color(0xFF1E2238))),
                               selected: isSelected,
-                              selectedColor: const Color(0xFF00D4FF),
-                              backgroundColor: const Color(0xFF131B3A),
-                              side: BorderSide(color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                              selectedColor: const Color(0xFFFF6B6B),
+                              backgroundColor: const Color(0xFFF3F4F6),
+                              side: BorderSide(color: isSelected ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                               onSelected: (selected) {
                                 controller.setRelationFilter(selected ? rel : null);
                                 setModalState(() {});
@@ -146,16 +148,20 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
+                      height: 48,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF00D4FF),
-                          foregroundColor: const Color(0xFF0A0E27),
+                          backgroundColor: const Color(0xFFFF6B6B),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Apply', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text('Apply', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       ),
                     ),
                   ],
@@ -173,30 +179,28 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
     final controller = FamilyScope.of(context);
     final filteredMembers = controller.filteredMembers;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        title: const Text(
-          'Family Members',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(
-                color: Color(0xFF00D4FF),
-                blurRadius: 4,
-              ),
-            ],
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          title: const Text(
+            'Family Members',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
+            ),
           ),
+          centerTitle: false,
+          automaticallyImplyLeading: false,
         ),
-        centerTitle: false,
-        automaticallyImplyLeading: false,
-      ),
-      body: SafeArea(
-        child: Column(
+        body: SafeArea(
+          child: Column(
           children: [
             // Search and Filter Bar
             Padding(
@@ -207,27 +211,34 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                     child: Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                        border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: TextField(
                         controller: _searchController,
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: Color(0xFF1E2238)),
                         decoration: InputDecoration(
                           hintText: 'Search members...',
                           hintStyle: const TextStyle(
                             fontSize: 14,
-                            color: Colors.white54,
+                            color: Color(0xFF9CA3AF),
                           ),
                           prefixIcon: const Icon(
                             Icons.search_rounded,
-                            color: Color(0xFF00D4FF),
+                            color: Color(0xFFFF6B6B),
                             size: 20,
                           ),
                           suffixIcon: _searchController.text.isNotEmpty
                               ? IconButton(
-                                  icon: const Icon(Icons.clear, size: 16, color: Colors.white),
+                                  icon: const Icon(Icons.clear, size: 16, color: Color(0xFF6B7280)),
                                   onPressed: () {
                                     _searchController.clear();
                                     controller.setSearchQuery('');
@@ -246,14 +257,21 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                      border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: IconButton(
                       icon: const Icon(
                         Icons.tune_rounded,
-                        color: Color(0xFF00D4FF),
+                        color: Color(0xFFFF6B6B),
                         size: 20,
                       ),
                       onPressed: () => _showSortFilterModal(context, controller),
@@ -275,7 +293,7 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                             const Icon(
                               Icons.people_outline_rounded,
                               size: 48,
-                              color: Color(0xFF00D4FF),
+                              color: Color(0xFFFF6B6B),
                             ),
                             const SizedBox(height: 12),
                             const Text(
@@ -283,13 +301,7 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0xFF00D4FF),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                                color: Color(0xFF1E2238),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -299,7 +311,7 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
                                   : 'Tap + Add Member to get started',
                               style: const TextStyle(
                                 fontSize: 13,
-                                color: Colors.white70,
+                                color: Color(0xFF6B7280),
                               ),
                             ),
                           ],
@@ -328,15 +340,15 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
         padding: const EdgeInsets.only(bottom: 70),
         child: FloatingActionButton.extended(
           onPressed: () => _navigateToAdd(context),
-          backgroundColor: const Color(0xFF00D4FF),
-          foregroundColor: const Color(0xFF0A0E27),
+          backgroundColor: const Color(0xFFFF6B6B),
+          foregroundColor: Colors.white,
           elevation: 4,
-          icon: const Icon(Icons.add_rounded, color: Color(0xFF0A0E27)),
+          icon: const Icon(Icons.add_rounded, color: Colors.white),
           label: const Text(
             'Add Member',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0A0E27),
+              color: Colors.white,
             ),
           ),
         ),
@@ -348,6 +360,7 @@ class _FamilyMembersScreenState extends State<FamilyMembersScreen> {
         },
         onAddPressed: () => _navigateToAdd(context),
       ),
-    );
-  }
+    ),
+  );
+}
 }

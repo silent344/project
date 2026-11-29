@@ -19,12 +19,10 @@ class _CountUpTextState extends State<CountUpText>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<int> _animation;
-  int _currentCount = 0;
 
   @override
   void initState() {
     super.initState();
-    _currentCount = widget.count;
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),

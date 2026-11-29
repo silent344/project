@@ -1,11 +1,11 @@
 {
-    "name": "dob_app",
-    "short_name": "dob_app",
+    "name": "Special Remainder",
+    "short_name": "Special Remainder",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF0EE",
+    "theme_color": "#FF6B6B",
+    "description": "Special Remainder - Never forget a special date.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

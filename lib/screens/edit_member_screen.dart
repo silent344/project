@@ -1,14 +1,16 @@
-import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import '../models/family_member.dart';
-import '../models/reminder_settings.dart';
 import '../models/special_date.dart';
 import '../utils/date_utils.dart';
+import '../utils/image_helper.dart';
 import '../widgets/add_special_date_dialog.dart';
+import '../widgets/app_background.dart';
 import '../widgets/family_scope.dart';
-import '../widgets/reminder_settings_dialog.dart';
 import '../widgets/animations/fade_slide_animation.dart';
 
 class EditMemberScreen extends StatefulWidget {
@@ -33,7 +35,8 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
   late bool _isCustomRelation;
   bool _isSaving = false;
   bool _removeExistingPhoto = false;
-  File? _profileImage;
+  String? _pickedImageBase64;
+  DateTime? _selectedBirthday;
 
   late List<SpecialDate> _specialDates;
 
@@ -58,6 +61,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.member.name);
+    _selectedBirthday = widget.member.primaryBirthday;
 
     _specialDates = List<SpecialDate>.from(widget.member.specialDates);
 
@@ -81,31 +85,48 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
 
   Future<void> _pickImage() async {
     final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
-    
-    if (pickedFile != null) {
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: pickedFile.path,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop Profile Picture',
-            toolbarColor: const Color(0xFF0A0E27),
-            toolbarWidgetColor: const Color(0xFF00D4FF),
-            initAspectRatio: CropAspectRatioPreset.square,
-            lockAspectRatio: false,
-          ),
-          IOSUiSettings(
-            title: 'Crop Profile Picture',
-          ),
-        ],
-      );
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 600,
+      maxHeight: 600,
+      imageQuality: 70,
+    );
 
-      if (croppedFile != null) {
-        setState(() {
-          _profileImage = File(croppedFile.path);
-          _removeExistingPhoto = false;
-        });
+    if (pickedFile != null) {
+      if (!kIsWeb) {
+        try {
+          final croppedFile = await ImageCropper().cropImage(
+            sourcePath: pickedFile.path,
+            uiSettings: [
+              AndroidUiSettings(
+                toolbarTitle: 'Crop Profile Picture',
+                toolbarColor: Colors.white,
+                toolbarWidgetColor: const Color(0xFFFF6B6B),
+                initAspectRatio: CropAspectRatioPreset.square,
+                lockAspectRatio: false,
+              ),
+              IOSUiSettings(
+                title: 'Crop Profile Picture',
+              ),
+            ],
+          );
+
+          if (croppedFile != null) {
+            final bytes = await croppedFile.readAsBytes();
+            setState(() {
+              _pickedImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+              _removeExistingPhoto = false;
+            });
+            return;
+          }
+        } catch (_) {}
       }
+
+      final bytes = await pickedFile.readAsBytes();
+      setState(() {
+        _pickedImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        _removeExistingPhoto = false;
+      });
     }
   }
 
@@ -158,8 +179,28 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
     String? profileImageUrl = widget.member.profileImagePath;
     if (_removeExistingPhoto) {
       profileImageUrl = null;
-    } else if (_profileImage != null) {
-      profileImageUrl = await controller.uploadProfilePicture(widget.member.id, _profileImage!);
+    } else if (_pickedImageBase64 != null) {
+      profileImageUrl = _pickedImageBase64;
+    }
+
+    // Sync _selectedBirthday with _specialDates
+    if (_selectedBirthday != null) {
+      final existingIndex = _specialDates.indexWhere((d) => d.type == SpecialDateType.birthday);
+      if (existingIndex != -1) {
+        _specialDates[existingIndex] = _specialDates[existingIndex].copyWith(date: _selectedBirthday!);
+      } else {
+        _specialDates.insert(
+          0,
+          SpecialDate(
+            id: 'dob_${widget.member.id}',
+            title: 'Birthday',
+            type: SpecialDateType.birthday,
+            date: _selectedBirthday!,
+          ),
+        );
+      }
+    } else {
+      _specialDates.removeWhere((d) => d.type == SpecialDateType.birthday);
     }
 
     final updated = widget.member.copyWith(
@@ -203,19 +244,19 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Colors.white54, fontSize: 14),
-      prefixIcon: Icon(prefixIcon, color: const Color(0xFF00D4FF), size: 20),
+      hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+      prefixIcon: Icon(prefixIcon, color: const Color(0xFFFF6B6B), size: 20),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFF131B3A).withValues(alpha: 0.7),
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF00D4FF), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFFFF6B6B), width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -230,35 +271,33 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Edit Member',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(
-                color: Color(0xFF00D4FF),
-                blurRadius: 4,
-              ),
-            ],
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Color(0xFF1E2238)),
+            onPressed: () => Navigator.of(context).pop(),
           ),
+          title: const Text(
+            'Edit Member',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               // Avatar Section
@@ -267,42 +306,47 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                   children: [
                     GestureDetector(
                       onTap: _pickImage,
-                      child: Container(
-                        width: 90,
-                        height: 90,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3), width: 1.5),
-                          image: _profileImage != null
-                              ? DecorationImage(
-                                  image: FileImage(_profileImage!),
-                                  fit: BoxFit.cover,
-                                )
-                              : (!(_removeExistingPhoto) && widget.member.profileImagePath != null)
+                      child: Builder(
+                        builder: (context) {
+                          final effectiveProvider = _pickedImageBase64 != null
+                              ? getProfileImageProvider(_pickedImageBase64)
+                              : (!_removeExistingPhoto
+                                  ? getProfileImageProvider(widget.member.profileImagePath)
+                                  : null);
+
+                          return Container(
+                            width: 90,
+                            height: 90,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF0ED),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.25), width: 1.5),
+                              image: effectiveProvider != null
                                   ? DecorationImage(
-                                      image: NetworkImage(widget.member.profileImagePath!),
+                                      image: effectiveProvider,
                                       fit: BoxFit.cover,
                                     )
                                   : null,
-                        ),
-                        child: _profileImage == null && (_removeExistingPhoto || widget.member.profileImagePath == null)
-                            ? const Center(
-                                child: Icon(
-                                  Icons.add_a_photo_rounded,
-                                  size: 32,
-                                  color: Color(0xFF00D4FF),
-                                ),
-                              )
-                            : null,
+                            ),
+                            child: effectiveProvider == null
+                                ? const Center(
+                                    child: Icon(
+                                      Icons.add_a_photo_rounded,
+                                      size: 32,
+                                      color: Color(0xFFFF6B6B),
+                                    ),
+                                  )
+                                : null,
+                          );
+                        },
                       ),
                     ),
-                    if (_profileImage != null || (!(_removeExistingPhoto) && widget.member.profileImagePath != null)) ...[
+                    if (_pickedImageBase64 != null || (!(_removeExistingPhoto) && widget.member.profileImagePath != null)) ...[
                       const SizedBox(height: 8),
                       TextButton.icon(
                         onPressed: () {
                           setState(() {
-                            _profileImage = null;
+                            _pickedImageBase64 = null;
                             _removeExistingPhoto = true;
                           });
                         },
@@ -319,7 +363,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: Color(0xFF1E2238)),
                 decoration: _buildInputDecoration(
                   hintText: 'Full Name *',
                   prefixIcon: Icons.person_outline_rounded,
@@ -337,26 +381,26 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _isCustomRelation ? 'Other' : _selectedRelation,
                     isExpanded: true,
-                    dropdownColor: const Color(0xFF131B3A),
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF00D4FF)),
+                    dropdownColor: Colors.white,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFFFF6B6B)),
                     items: _predefinedRelations.map((rel) {
                       return DropdownMenuItem<String>(
                         value: rel,
                         child: Row(
                           children: [
-                            const Icon(Icons.people_outline_rounded, size: 20, color: Color(0xFF00D4FF)),
+                            const Icon(Icons.people_outline_rounded, size: 20, color: Color(0xFFFF6B6B)),
                             const SizedBox(width: 12),
                             Text(
                               rel,
-                              style: const TextStyle(fontSize: 14, color: Colors.white),
+                              style: const TextStyle(fontSize: 14, color: Color(0xFF1E2238)),
                             ),
                           ],
                         ),
@@ -381,7 +425,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                 TextFormField(
                   controller: _customRelationController,
                   textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Color(0xFF1E2238)),
                   decoration: _buildInputDecoration(
                     hintText: 'Specify Relation *',
                     prefixIcon: Icons.edit_outlined,
@@ -396,14 +440,82 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
               ],
               const SizedBox(height: 12),
 
+              // Date of Birth (Birthday)
+              InkWell(
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _selectedBirthday ?? DateTime(2000, 1, 1),
+                    firstDate: DateTime(1900),
+                    lastDate: DateTime.now(),
+                    builder: (context, child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          colorScheme: const ColorScheme.light(
+                            primary: Color(0xFFFF6B6B),
+                            onPrimary: Colors.white,
+                            surface: Colors.white,
+                            onSurface: Color(0xFF1E2238),
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      _selectedBirthday = picked;
+                    });
+                  }
+                },
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.cake_outlined, color: Color(0xFFFF6B6B), size: 20),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _selectedBirthday != null
+                              ? 'Birthday: ${AppDateFormatter.formatDate(_selectedBirthday!)}'
+                              : 'Select Date of Birth (Optional)',
+                          style: TextStyle(
+                            color: _selectedBirthday != null ? const Color(0xFF1E2238) : const Color(0xFF9CA3AF),
+                            fontSize: 14,
+                            fontWeight: _selectedBirthday != null ? FontWeight.w600 : FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                      if (_selectedBirthday != null)
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF6B7280)),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () => setState(() => _selectedBirthday = null),
+                        )
+                      else
+                        const Icon(Icons.calendar_today_rounded, size: 16, color: Color(0xFFFF6B6B)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
 
               // Special Dates in Edit Screen
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,13 +532,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0xFF00D4FF),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                                color: Color(0xFF1E2238),
                               ),
                             ),
                           ],
@@ -436,7 +542,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                           icon: const Icon(Icons.add, size: 16),
                           label: const Text('Add', style: TextStyle(fontSize: 13)),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF00D4FF),
+                            foregroundColor: const Color(0xFFFF6B6B),
                             visualDensity: VisualDensity.compact,
                           ),
                         ),
@@ -444,7 +550,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                     ),
                     const Text(
                       'Anniversaries, marriage dates, memorial dates, and other milestones.',
-                      style: TextStyle(fontSize: 12, color: Colors.white54),
+                      style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                     ),
                     if (_specialDates.isEmpty) ...[
                       const SizedBox(height: 10),
@@ -455,14 +561,14 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: const Color(0xFFF8F9FD),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.2)),
+                            border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                           ),
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_circle_outline, color: Color(0xFF00D4FF), size: 18),
+                              Icon(Icons.add_circle_outline, color: Color(0xFFFF6B6B), size: 18),
                               SizedBox(width: 8),
                               Flexible(
                                 child: Text(
@@ -470,7 +576,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF00D4FF),
+                                    color: Color(0xFFFF6B6B),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -486,9 +592,9 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: const Color(0xFFF8F9FD),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.2)),
+                            border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                           ),
                           child: Row(
                             children: [
@@ -503,14 +609,14 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white,
+                                        color: Color(0xFF1E2238),
                                       ),
                                     ),
                                     Text(
                                       '${special.type.label} • ${AppDateFormatter.formatDate(special.date)}',
                                       style: const TextStyle(
                                         fontSize: 11,
-                                        color: Colors.white70,
+                                        color: Color(0xFF6B7280),
                                       ),
                                     ),
                                     if (special.notes != null && special.notes!.isNotEmpty)
@@ -519,7 +625,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                                         style: const TextStyle(
                                           fontSize: 11,
                                           fontStyle: FontStyle.italic,
-                                          color: Colors.white54,
+                                          color: Color(0xFF9CA3AF),
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -528,7 +634,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.edit_outlined, size: 16, color: Colors.white70),
+                                icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF6B7280)),
                                 onPressed: () => _openAddSpecialDateSheet(special),
                               ),
                               IconButton(
@@ -556,8 +662,8 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                 child: FilledButton(
                   onPressed: _isSaving ? null : _updateMember,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF00D4FF),
-                    foregroundColor: const Color(0xFF0A0E27),
+                    backgroundColor: const Color(0xFFFF6B6B),
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -567,14 +673,14 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0A0E27)),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : const Text(
                           'Save Changes',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0A0E27),
+                            color: Colors.white,
                           ),
                         ),
                 ),
@@ -589,6 +695,7 @@ class _EditMemberScreenState extends State<EditMemberScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

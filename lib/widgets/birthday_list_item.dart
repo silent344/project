@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/family_member.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
+import '../utils/image_helper.dart';
 
 class TodaysBirthdayItem extends StatelessWidget {
   final FamilyMember member;
@@ -15,17 +16,19 @@ class TodaysBirthdayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final age = AgeCalculator.calculateAge(member.primaryBirthday!);
+    final dob = member.primaryBirthday;
+    if (dob == null) return const SizedBox.shrink();
+    final age = AgeCalculator.calculateAge(dob);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
+            color: const Color(0xFF1E2238).withValues(alpha: 0.04),
             blurRadius: 10,
             spreadRadius: 1,
             offset: const Offset(0, 4),
@@ -43,17 +46,15 @@ class TodaysBirthdayItem extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                  backgroundImage: member.profileImagePath != null && member.profileImagePath!.isNotEmpty
-                      ? NetworkImage(member.profileImagePath!)
-                      : null,
-                  child: member.profileImagePath == null || member.profileImagePath!.isEmpty
+                  backgroundColor: const Color(0xFFFFF0ED),
+                  backgroundImage: getProfileImageProvider(member.profileImagePath),
+                  child: getProfileImageProvider(member.profileImagePath) == null
                       ? Text(
                           _getInitials(member.name),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF00D4FF),
+                            color: Color(0xFFFF6B6B),
                           ),
                         )
                       : null,
@@ -65,15 +66,10 @@ class TodaysBirthdayItem extends StatelessWidget {
                     children: [
                       Text(
                         member.name,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
-                              blurRadius: 4,
-                            ),
-                          ],
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E2238),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -83,7 +79,7 @@ class TodaysBirthdayItem extends StatelessWidget {
                         'Turns $age today 🎉',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.white70,
+                          color: Color(0xFF6B7280),
                         ),
                       ),
                     ],
@@ -92,14 +88,14 @@ class TodaysBirthdayItem extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                    color: const Color(0xFFFFF0ED),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.2)),
                   ),
                   child: const Icon(
                     Icons.card_giftcard_rounded,
                     size: 18,
-                    color: Color(0xFF00D4FF),
+                    color: Color(0xFFFF6B6B),
                   ),
                 ),
               ],
@@ -132,20 +128,20 @@ class UpcomingBirthdayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final birthdayInfo = AgeCalculator.calculateUpcomingBirthday(member.primaryBirthday!);
-    final dayMonth = AppDateFormatter.formatShortDayMonth(member.primaryBirthday!);
-    final badgeStyle = _getBadgeStyle(birthdayInfo.daysRemaining);
-    final avatarColor = _getAvatarColor(member.name);
+    final dob = member.primaryBirthday;
+    if (dob == null) return const SizedBox.shrink();
+    final birthdayInfo = AgeCalculator.calculateUpcomingBirthday(dob);
+    final dayMonth = AppDateFormatter.formatShortDayMonth(dob);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
+            color: const Color(0xFF1E2238).withValues(alpha: 0.04),
             blurRadius: 10,
             spreadRadius: 1,
             offset: const Offset(0, 4),
@@ -163,17 +159,15 @@ class UpcomingBirthdayItem extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                  backgroundImage: member.profileImagePath != null && member.profileImagePath!.isNotEmpty
-                      ? NetworkImage(member.profileImagePath!)
-                      : null,
-                  child: member.profileImagePath == null || member.profileImagePath!.isEmpty
+                  backgroundColor: const Color(0xFFFFF0ED),
+                  backgroundImage: getProfileImageProvider(member.profileImagePath),
+                  child: getProfileImageProvider(member.profileImagePath) == null
                       ? Text(
                           _getInitials(member.name),
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF00D4FF),
+                            color: Color(0xFFFF6B6B),
                           ),
                         )
                       : null,
@@ -185,15 +179,10 @@ class UpcomingBirthdayItem extends StatelessWidget {
                     children: [
                       Text(
                         member.name,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
-                              blurRadius: 4,
-                            ),
-                          ],
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E2238),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -203,7 +192,7 @@ class UpcomingBirthdayItem extends StatelessWidget {
                         '$dayMonth • Turns ${birthdayInfo.turningAge}',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.white70,
+                          color: Color(0xFF6B7280),
                         ),
                       ),
                     ],
@@ -212,18 +201,18 @@ class UpcomingBirthdayItem extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                    color: const Color(0xFFFFF0ED),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.2)),
                   ),
                   child: Text(
                     birthdayInfo.daysRemaining == 1
                         ? 'Tomorrow'
                         : '${birthdayInfo.daysRemaining} Days left',
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF00D4FF),
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFFF6B6B),
                     ),
                   ),
                 ),
@@ -243,42 +232,4 @@ class UpcomingBirthdayItem extends StatelessWidget {
     }
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
-
-  _BadgeStyle _getBadgeStyle(int daysRemaining) {
-    if (daysRemaining <= 5) {
-      return const _BadgeStyle(Color(0xFFEFFBF4), Color(0xFF059669)); // Green
-    } else if (daysRemaining <= 15) {
-      return const _BadgeStyle(Color(0xFFEBF3FF), Color(0xFF2563EB)); // Blue
-    } else if (daysRemaining <= 30) {
-      return const _BadgeStyle(Color(0xFFF6F0FD), Color(0xFF7C3AED)); // Purple
-    } else if (daysRemaining <= 40) {
-      return const _BadgeStyle(Color(0xFFFEF6EE), Color(0xFFD97706)); // Orange/Yellow
-    } else {
-      return const _BadgeStyle(Color(0xFFFDF0F5), Color(0xFFDB2777)); // Pink
-    }
-  }
-
-  _AvatarColor _getAvatarColor(String name) {
-    final hash = name.codeUnits.fold<int>(0, (prev, elem) => prev + elem);
-    final palettes = [
-      const _AvatarColor(Color(0xFFEBF3FF), Color(0xFF2563EB)),
-      const _AvatarColor(Color(0xFFFDF0F5), Color(0xFFDB2777)),
-      const _AvatarColor(Color(0xFFEFFBF4), Color(0xFF059669)),
-      const _AvatarColor(Color(0xFFF6F0FD), Color(0xFF7C3AED)),
-      const _AvatarColor(Color(0xFFFEF6EE), Color(0xFFD97706)),
-    ];
-    return palettes[hash % palettes.length];
-  }
-}
-
-class _BadgeStyle {
-  final Color bgColor;
-  final Color textColor;
-  const _BadgeStyle(this.bgColor, this.textColor);
-}
-
-class _AvatarColor {
-  final Color bgColor;
-  final Color textColor;
-  const _AvatarColor(this.bgColor, this.textColor);
 }

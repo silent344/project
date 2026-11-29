@@ -22,24 +22,17 @@ class GlassStatCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              const Color(0xFF131B3A).withValues(alpha: 0.7),
-              const Color(0xFF00D4FF).withValues(alpha: 0.15),
-            ],
-          ),
+          color: Colors.white,
           border: Border.all(
-            color: const Color(0xFF00D4FF).withValues(alpha: 0.3),
-            width: 1,
+            color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
+            width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-              blurRadius: 20,
-              spreadRadius: 2,
-              offset: const Offset(0, 8),
+              color: const Color(0xFFFF6B6B).withValues(alpha: 0.08),
+              blurRadius: 16,
+              spreadRadius: 1,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -51,63 +44,44 @@ class GlassStatCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF00D4FF).withValues(alpha: 0.2),
-                    Colors.transparent,
-                  ],
-                ),
+                color: const Color(0xFFFFF0ED),
                 border: Border.all(
-                  color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
+                  color: const Color(0xFFFF6B6B).withValues(alpha: 0.25),
                   width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.2),
-                    blurRadius: 15,
-                    spreadRadius: 2,
-                  ),
-                ],
               ),
               child: Icon(
                 icon,
-                color: const Color(0xFF00D4FF),
+                color: const Color(0xFFFF6B6B),
                 size: 32,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             Text(
               label,
               style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
+                color: Color(0xFF1E2238),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               '$count',
               style: const TextStyle(
-                color: Color(0xFF00D4FF),
+                color: Color(0xFFFF6B6B),
                 fontSize: 24,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Container(
               height: 4,
-              width: 30,
+              width: 28,
               decoration: BoxDecoration(
-                color: const Color(0xFF00D4FF),
+                color: const Color(0xFFFF6B6B),
                 borderRadius: BorderRadius.circular(2),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
-                    blurRadius: 8,
-                    spreadRadius: 1,
-                  ),
-                ],
               ),
             ),
           ],

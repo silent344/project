@@ -4,10 +4,6 @@ import '../models/family_member.dart';
 import '../models/special_date.dart';
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
-import '../services/supabase_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:async';
-import 'dart:io';
 import '../utils/age_calculator.dart';
 
 enum SortOption {
@@ -32,8 +28,7 @@ class MemberSpecialDate {
 }
 
 class FamilyController extends ChangeNotifier {
-  final IStorageService _storageService; // For local username only
-  final SupabaseService _supabaseService;
+  final IStorageService _storageService;
   final INotificationService _notificationService;
 
   List<FamilyMember> _members = [];
@@ -44,36 +39,12 @@ class FamilyController extends ChangeNotifier {
   SortOption _sortOption = SortOption.nameAsc;
   String? _selectedRelationFilter;
 
-  StreamSubscription<AuthState>? _authStateSubscription;
-
   FamilyController([
     IStorageService? storageService,
-    SupabaseService? supabaseService,
     INotificationService? notificationService,
   ])  : _storageService = storageService ?? StorageService(),
-        _supabaseService = supabaseService ?? SupabaseService(),
         _notificationService = notificationService ?? NotificationService() {
-    _initAuthListener();
-  }
-
-  void _initAuthListener() {
-    _authStateSubscription = _supabaseService.onAuthStateChange.listen((data) {
-      final session = data.session;
-      if (session != null) {
-        // User logged in, load their data
-        loadMembers();
-      } else {
-        // User logged out, clear data
-        _members = [];
-        notifyListeners();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _authStateSubscription?.cancel();
-    super.dispose();
+    loadMembers();
   }
 
   bool get isLoading => _isLoading;
@@ -121,14 +92,16 @@ class FamilyController extends ChangeNotifier {
     final list = <DateRecord>[];
     for (final member in _members) {
       // 1. Birthday
-      list.add(DateRecord.fromBirthday(member));
+      final bRecord = DateRecord.fromBirthday(member);
+      if (bRecord != null) {
+        list.add(bRecord);
+      }
       // 2. Special Dates (Anniversary, Marriage, Special)
       for (final specialDate in member.specialDates) {
         list.add(DateRecord.fromSpecialDate(member, specialDate));
       }
     }
 
-    list.sort((a, b) => a.daysRemaining.compareTo(b.daysRemaining));
     list.sort((a, b) => a.daysRemaining.compareTo(b.daysRemaining));
     return list;
   }
@@ -139,19 +112,20 @@ class FamilyController extends ChangeNotifier {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    
-    // We only care about events happening exactly today or yesterday
-    // AgeCalculator usually gives daysRemaining >= 0.
-    // So we just re-check if the actual birthday/special date fell on today or yesterday this year.
+
     for (final member in _members) {
       // Check Birthday
       final dob = member.primaryBirthday;
-      if (dob == null) return false;
-      final thisYearDob = DateTime(today.year, dob.month, dob.day);
-      if (thisYearDob == today || thisYearDob == yesterday) {
-        list.add(DateRecord.fromBirthday(member));
+      if (dob != null) {
+        final thisYearDob = DateTime(today.year, dob.month, dob.day);
+        if (thisYearDob == today || thisYearDob == yesterday) {
+          final bRecord = DateRecord.fromBirthday(member);
+          if (bRecord != null) {
+            list.add(bRecord);
+          }
+        }
       }
-      
+
       // Check Special Dates
       for (final specialDate in member.specialDates) {
         final d = specialDate.date;
@@ -161,19 +135,22 @@ class FamilyController extends ChangeNotifier {
         }
       }
     }
-    
+
     // Filter out if cleared
     if (_notificationClearDate != null) {
-      // If we cleared it today, hide them
-      final clearDate = DateTime(_notificationClearDate!.year, _notificationClearDate!.month, _notificationClearDate!.day);
+      final clearDate = DateTime(
+        _notificationClearDate!.year,
+        _notificationClearDate!.month,
+        _notificationClearDate!.day,
+      );
       if (clearDate == today) {
-         return []; // everything cleared
+        return [];
       }
     }
 
     return list;
   }
-  
+
   Future<void> clearNotifications() async {
     _notificationClearDate = DateTime.now();
     await _storageService.saveNotificationClearDate(_notificationClearDate!);
@@ -186,7 +163,10 @@ class FamilyController extends ChangeNotifier {
 
     for (final member in _members) {
       if (category == DateCategory.birthday) {
-        list.add(DateRecord.fromBirthday(member));
+        final bRecord = DateRecord.fromBirthday(member);
+        if (bRecord != null) {
+          list.add(bRecord);
+        }
       } else {
         for (final specialDate in member.specialDates) {
           if (specialDate.type.category == category) {
@@ -217,18 +197,18 @@ class FamilyController extends ChangeNotifier {
     return list;
   }
 
-  /// Initial load from persistent storage
+  /// Initial load from local persistent storage
   Future<void> loadMembers() async {
     _isLoading = true;
     notifyListeners();
     try {
       _userName = await _storageService.loadUserName();
       _notificationClearDate = await _storageService.loadNotificationClearDate();
-      _members = await _supabaseService.getFamilyMembers();
-      
+      _members = await _storageService.loadMembers();
+
       await _notificationService.syncAllNotifications(_members);
     } catch (e) {
-      debugPrint('Error loading members: $e');
+      debugPrint('Error loading local members: $e');
       _members = [];
     } finally {
       _isLoading = false;
@@ -236,7 +216,7 @@ class FamilyController extends ChangeNotifier {
     }
   }
 
-  /// Updates user name and persists to storage
+  /// Updates user name and persists to local storage
   Future<bool> updateUserName(String newName) async {
     final trimmed = newName.trim();
     if (trimmed.isEmpty) return false;
@@ -246,34 +226,35 @@ class FamilyController extends ChangeNotifier {
     return success;
   }
 
-  /// Adds a new member and persists to storage
+  /// Adds a new member and persists to local storage
   Future<bool> addMember(FamilyMember member) async {
     try {
-      await _supabaseService.addFamilyMember(member);
       _members.add(member);
-      for (final special in member.specialDates) {
-        await _notificationService.scheduleSpecialDateNotification(member, special);
+      final success = await _storageService.saveMembers(_members);
+      if (success) {
+        await _notificationService.syncAllNotifications(_members);
+        notifyListeners();
+        return true;
       }
-      notifyListeners();
-      return true;
+      return false;
     } catch (e) {
       debugPrint('Error adding member: $e');
       return false;
     }
   }
 
-  /// Updates an existing member by ID and persists to storage
+  /// Updates an existing member by ID and persists to local storage
   Future<bool> updateMember(FamilyMember updatedMember) async {
     try {
       final index = _members.indexWhere((m) => m.id == updatedMember.id);
       if (index != -1) {
-        await _supabaseService.updateFamilyMember(updatedMember);
         _members[index] = updatedMember;
-        for (final special in updatedMember.specialDates) {
-          await _notificationService.scheduleSpecialDateNotification(updatedMember, special);
+        final success = await _storageService.saveMembers(_members);
+        if (success) {
+          await _notificationService.syncAllNotifications(_members);
+          notifyListeners();
+          return true;
         }
-        notifyListeners();
-        return true;
       }
       return false;
     } catch (e) {
@@ -282,14 +263,15 @@ class FamilyController extends ChangeNotifier {
     }
   }
 
-  /// Deletes a member by ID and persists to storage
+  /// Deletes a member by ID and persists to local storage
   Future<bool> deleteMember(String id) async {
     try {
       final initialLength = _members.length;
       _members.removeWhere((m) => m.id == id);
       if (_members.length != initialLength) {
-        await _supabaseService.deleteFamilyMember(id);
+        await _storageService.saveMembers(_members);
         await _notificationService.cancelMemberNotifications(id);
+        await _notificationService.syncAllNotifications(_members);
         notifyListeners();
         return true;
       }
@@ -300,9 +282,33 @@ class FamilyController extends ChangeNotifier {
     }
   }
 
-  /// Uploads a profile picture and returns the URL
-  Future<String?> uploadProfilePicture(String memberId, File imageFile) async {
-    return await _supabaseService.uploadProfilePicture(memberId, imageFile);
+  /// Clears all local data
+  Future<bool> clearAllData() async {
+    final success = await _storageService.clearAll();
+    if (success) {
+      _members.clear();
+      _userName = 'Kriti';
+      _notificationClearDate = null;
+      await _notificationService.cancelAllNotifications();
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  /// Export backup JSON
+  Future<String> exportBackup() async {
+    return await _storageService.exportBackupJson();
+  }
+
+  /// Import backup JSON
+  Future<bool> importBackup(String jsonString) async {
+    final success = await _storageService.importBackupJson(jsonString);
+    if (success) {
+      await loadMembers();
+      return true;
+    }
+    return false;
   }
 
   /// Finds a member by ID
@@ -356,19 +362,12 @@ class FamilyController extends ChangeNotifier {
     }).toList();
   }
 
-  /// Members with upcoming birthdays sorted by nearest remaining days
+  /// Members with upcoming birthdays sorted by nearest remaining days (only members with birthday)
   List<FamilyMember> get upcomingBirthdays {
-    final list = List<FamilyMember>.from(_members);
+    final list = _members.where((m) => m.primaryBirthday != null).toList();
     list.sort((a, b) {
-      final aDob = a.primaryBirthday;
-      final bDob = b.primaryBirthday;
-      
-      if (aDob == null && bDob == null) return 0;
-      if (aDob == null) return 1;
-      if (bDob == null) return -1;
-      
-      final aInfo = AgeCalculator.calculateUpcomingBirthday(aDob);
-      final bInfo = AgeCalculator.calculateUpcomingBirthday(bDob);
+      final aInfo = AgeCalculator.calculateUpcomingBirthday(a.primaryBirthday!);
+      final bInfo = AgeCalculator.calculateUpcomingBirthday(b.primaryBirthday!);
       return aInfo.daysRemaining.compareTo(bInfo.daysRemaining);
     });
     return list;
@@ -378,7 +377,6 @@ class FamilyController extends ChangeNotifier {
   List<FamilyMember> get filteredMembers {
     var result = List<FamilyMember>.from(_members);
 
-    // Filter by search query across name, relation, phone number, notes
     if (_searchQuery.trim().isNotEmpty) {
       final q = _searchQuery.trim().toLowerCase();
       result = result.where((member) {
@@ -391,12 +389,10 @@ class FamilyController extends ChangeNotifier {
       }).toList();
     }
 
-    // Filter by selected relation
     if (_selectedRelationFilter != null && _selectedRelationFilter!.isNotEmpty) {
       result = result.where((m) => m.relation == _selectedRelationFilter).toList();
     }
 
-    // Apply sorting
     switch (_sortOption) {
       case SortOption.nameAsc:
         result.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
@@ -431,7 +427,7 @@ class FamilyController extends ChangeNotifier {
           if (aDob == null && bDob == null) return 0;
           if (aDob == null) return 1;
           if (bDob == null) return -1;
-          
+
           final aInfo = AgeCalculator.calculateUpcomingBirthday(aDob);
           final bInfo = AgeCalculator.calculateUpcomingBirthday(bDob);
           return aInfo.daysRemaining.compareTo(bInfo.daysRemaining);
@@ -440,20 +436,5 @@ class FamilyController extends ChangeNotifier {
     }
 
     return result;
-  }
-
-  /// Schedule account deletion
-  Future<void> scheduleAccountDeletion() async {
-    await _supabaseService.scheduleAccountDeletion();
-  }
-
-  /// Check if account is scheduled for deletion
-  Future<bool> checkPendingDeletion() async {
-    return await _supabaseService.checkPendingDeletion();
-  }
-
-  /// Cancel account deletion
-  Future<void> cancelAccountDeletion() async {
-    await _supabaseService.cancelAccountDeletion();
   }
 }

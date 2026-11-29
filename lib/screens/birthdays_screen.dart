@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../controllers/family_controller.dart';
 import '../models/family_member.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
 import '../widgets/birthday_card.dart';
+import '../widgets/app_background.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/family_member_card.dart';
 import '../widgets/family_scope.dart';
@@ -55,60 +57,68 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
     final controller = FamilyScope.of(context);
 
     if (controller.allMembers.isEmpty) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF0A0E27),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF0A0E27),
-          elevation: 0,
-          title: const Text(
-            'Birthdays & Dates',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
+      return AppBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            systemOverlayStyle: SystemUiOverlayStyle.dark,
+            title: const Text(
+              'Birthdays & Dates',
+              style: TextStyle(
+                color: Color(0xFF1E2238),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        ),
-        body: EmptyState(
-          icon: Icons.cake_outlined,
-          title: 'No Birthdays to Show',
-          message: 'Add family members to see their upcoming birthdays and calendar dates.',
-          buttonText: 'Add Family Member',
-          onButtonPressed: () => _navigateToAdd(context),
+          body: EmptyState(
+            icon: Icons.cake_outlined,
+            title: 'No Birthdays to Show',
+            message: 'Add family members to see their upcoming birthdays and calendar dates.',
+            buttonText: 'Add Family Member',
+            onButtonPressed: () => _navigateToAdd(context),
+          ),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        title: const Text(
-          'Birthdays & Dates',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          title: const Text(
+            'Birthdays & Dates',
+            style: TextStyle(
+              color: Color(0xFF1E2238),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: const Color(0xFFFF6B6B),
+            unselectedLabelColor: const Color(0xFF6B7280),
+            indicatorColor: const Color(0xFFFF6B6B),
+            tabs: const [
+              Tab(text: 'Upcoming', icon: Icon(Icons.upcoming_outlined)),
+              Tab(text: 'By Month', icon: Icon(Icons.calendar_month_outlined)),
+            ],
           ),
         ),
-        bottom: TabBar(
+        body: TabBarView(
           controller: _tabController,
-          labelColor: const Color(0xFF00D4FF),
-          unselectedLabelColor: Colors.white54,
-          indicatorColor: const Color(0xFF00D4FF),
-          tabs: const [
-            Tab(text: 'Upcoming', icon: Icon(Icons.upcoming_outlined)),
-            Tab(text: 'By Month', icon: Icon(Icons.calendar_month_outlined)),
+          children: [
+            _buildUpcomingTab(context, controller),
+            _buildByMonthTab(context, controller),
           ],
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildUpcomingTab(context, controller),
-          _buildByMonthTab(context, controller),
-        ],
       ),
     );
   }
@@ -121,15 +131,14 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
       padding: const EdgeInsets.symmetric(vertical: 12),
       children: [
         if (todays.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Text(
               "🎂 Today's Celebrations",
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: Color(0xFF1E2238),
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
               ),
             ),
           ),
@@ -141,37 +150,42 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
           ),
           const SizedBox(height: 12),
         ],
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Text(
             '📅 Next Birthdays in Order',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: Color(0xFF1E2238),
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
             ),
           ),
         ),
         ...upcoming.map((member) {
+          if (member.primaryBirthday == null) return const SizedBox.shrink();
           final info = AgeCalculator.calculateUpcomingBirthday(member.primaryBirthday!);
           final formattedDate = AppDateFormatter.formatFullDate(info.nextBirthdayDate);
-          final theme = Theme.of(context);
 
-          return Card(
-            color: const Color(0xFF131B3A).withValues(alpha: 0.7),
-            elevation: 0,
+          return Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            shape: RoundedRectangleBorder(
+            decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+              border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               leading: CircleAvatar(
                 backgroundColor: info.isToday
-                    ? const Color(0xFF00D4FF).withValues(alpha: 0.2)
-                    : Colors.white.withValues(alpha: 0.1),
+                    ? const Color(0xFFFFF0ED)
+                    : const Color(0xFFF3F4F6),
                 child: Text(
                   info.isToday ? '🎉' : '🎂',
                   style: const TextStyle(fontSize: 18),
@@ -182,7 +196,7 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                   Flexible(
                     child: Text(
                       member.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E2238)),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -191,7 +205,7 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                     '(${member.relation})',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: Color(0xFF6B7280),
                     ),
                   ),
                 ],
@@ -203,23 +217,27 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                   Text(
                     formattedDate,
                     style: const TextStyle(
-                      color: Color(0xFF00D4FF),
-                      fontWeight: FontWeight.w500,
+                      color: Color(0xFFFF6B6B),
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Text('Turns ${info.turningAge} years old', style: const TextStyle(color: Colors.white54)),
+                  Text('Turns ${info.turningAge} years old', style: const TextStyle(color: Color(0xFF6B7280))),
                 ],
               ),
               trailing: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: info.isToday
-                      ? const Color(0xFF00D4FF).withValues(alpha: 0.2)
+                      ? const Color(0xFFFFF0ED)
                       : info.daysRemaining <= 14
-                          ? Colors.orange.withValues(alpha: 0.2)
-                          : Colors.white.withValues(alpha: 0.1),
+                          ? const Color(0xFFFFF8E1)
+                          : const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: info.isToday ? const Color(0xFF00D4FF).withValues(alpha: 0.5) : Colors.transparent),
+                  border: Border.all(
+                    color: info.isToday
+                        ? const Color(0xFFFF6B6B).withValues(alpha: 0.5)
+                        : Colors.transparent,
+                  ),
                 ),
                 child: Text(
                   info.isToday
@@ -231,10 +249,10 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: info.isToday
-                        ? const Color(0xFF00D4FF)
+                        ? const Color(0xFFFF6B6B)
                         : info.daysRemaining <= 14
-                            ? Colors.orangeAccent
-                            : Colors.white70,
+                            ? const Color(0xFFFFB020)
+                            : const Color(0xFF6B7280),
                   ),
                 ),
               ),
@@ -272,13 +290,19 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
         final monthName = AppDateFormatter.getMonthName(monthNumber);
         final membersInMonth = monthMap[monthNumber] ?? [];
 
-        return Card(
-          color: const Color(0xFF131B3A).withValues(alpha: 0.7),
-          elevation: 0,
+        return Container(
           margin: const EdgeInsets.only(bottom: 12),
-          shape: RoundedRectangleBorder(
+          decoration: BoxDecoration(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+            border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Theme(
             data: theme.copyWith(dividerColor: Colors.transparent),
@@ -290,8 +314,8 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: membersInMonth.isNotEmpty
-                      ? const Color(0xFF00D4FF).withValues(alpha: 0.15)
-                      : Colors.white.withValues(alpha: 0.05),
+                      ? const Color(0xFFFFF0ED)
+                      : const Color(0xFFF3F4F6),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -299,21 +323,21 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: membersInMonth.isNotEmpty
-                        ? const Color(0xFF00D4FF)
-                        : Colors.white54,
+                        ? const Color(0xFFFF6B6B)
+                        : const Color(0xFF9CA3AF),
                   ),
                 ),
               ),
               title: Text(
                 monthName,
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E2238)),
               ),
               subtitle: Text(
                 membersInMonth.isEmpty
                     ? 'No birthdays'
                     : '${membersInMonth.length} birthday${membersInMonth.length > 1 ? 's' : ''}',
                 style: const TextStyle(
-                  color: Colors.white70,
+                  color: Color(0xFF6B7280),
                   fontSize: 12,
                 ),
               ),
@@ -324,7 +348,7 @@ class _BirthdaysScreenState extends State<BirthdaysScreen> with SingleTickerProv
                         child: Text(
                           'No family birthdays in $monthName',
                           style: const TextStyle(
-                            color: Colors.white54,
+                            color: Color(0xFF9CA3AF),
                             fontStyle: FontStyle.italic,
                           ),
                         ),

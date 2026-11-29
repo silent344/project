@@ -4,9 +4,10 @@ import '../models/family_member.dart';
 import '../models/special_date.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
+import '../utils/image_helper.dart';
 import '../widgets/family_scope.dart';
-import '../widgets/reminder_settings_dialog.dart';
 import '../widgets/animations/fade_slide_animation.dart';
+import '../widgets/app_background.dart';
 import 'edit_member_screen.dart';
 
 class MemberDetailsScreen extends StatefulWidget {
@@ -32,7 +33,6 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
       setState(() {});
     }
   }
-
 
   Future<void> _confirmDelete(BuildContext context, FamilyMember member) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -91,158 +91,150 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
     final member = controller.getMemberById(widget.memberId);
 
     if (member == null) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF0A0E27),
+      return AppBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            systemOverlayStyle: SystemUiOverlayStyle.dark,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: Color(0xFF1E2238),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            title: const Text(
+              'Member Details',
+              style: TextStyle(color: Color(0xFF1E2238)),
+            ),
+          ),
+          body: const Center(
+            child: Text(
+              'Member not found or deleted.',
+              style: TextStyle(color: Color(0xFF6B7280)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final dob = member.primaryBirthday;
+    final age = dob != null ? AgeCalculator.calculateAge(dob) : null;
+    final formattedDob = dob != null
+        ? AppDateFormatter.formatDate(dob)
+        : 'Not provided';
+
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0A0E27),
+          backgroundColor: Colors.transparent,
           elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 18,
-              color: Colors.white,
+              color: Color(0xFF1E2238),
             ),
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: const Text(
             'Member Details',
             style: TextStyle(
-              color: Colors.white,
-              shadows: [
-                Shadow(
-                  color: Color(0xFF00D4FF),
-                  blurRadius: 4,
-                ),
-              ],
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
             ),
           ),
-        ),
-        body: const Center(child: Text('Member not found or deleted.')),
-      );
-    }
-
-    final dob = member.primaryBirthday;
-    final age = dob != null ? AgeCalculator.calculateAge(dob) : null;
-    final formattedDob = dob != null ? AppDateFormatter.formatDate(dob) : 'Not provided';
-
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 18,
-            color: Colors.white,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Member Details',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(
-                color: Color(0xFF00D4FF),
-                blurRadius: 4,
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(
+                Icons.more_horiz_rounded,
+                color: Color(0xFF1E2238),
               ),
-            ],
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.more_horiz_rounded,
-              color: Colors.white,
+              onPressed: () => _navigateToEdit(context, member),
             ),
-            onPressed: () => _navigateToEdit(context, member),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          children: [
-            // Profile Header Card (Soft pastel blue background)
+          ],
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            children: [
+            // Profile Header Card (Soft peach-coral glow)
             FadeSlideAnimation(
               delay: const Duration(milliseconds: 0),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [const Color(0xFF00D4FF).withValues(alpha: 0.15), const Color(0xFF131B3A)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: Column(
                   children: [
                     GestureDetector(
                       onTap: () {
-                        if (member.profileImagePath != null && member.profileImagePath!.isNotEmpty) {
-                          showDialog(
-                            context: context,
-                            builder: (context) => Dialog(
-                              backgroundColor: Colors.transparent,
-                              insetPadding: const EdgeInsets.all(10),
-                              child: Stack(
-                                alignment: Alignment.topRight,
-                                children: [
-                                  InteractiveViewer(
-                                    panEnabled: true,
-                                    boundaryMargin: const EdgeInsets.all(20),
-                                    minScale: 0.5,
-                                    maxScale: 4,
-                                    child: Image.network(
-                                      member.profileImagePath!,
-                                      fit: BoxFit.contain,
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.close, color: Colors.white, size: 30),
-                                    onPressed: () => Navigator.of(context).pop(),
-                                  ),
-                                ],
-                              ),
-                            ),
+                        if (member.profileImagePath != null &&
+                            member.profileImagePath!.isNotEmpty) {
+                          showFullScreenProfileImage(
+                            context,
+                            member.profileImagePath,
+                            member.name,
                           );
                         }
                       },
                       child: Container(
                         padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF0ED),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(
+                              0xFFFF6B6B,
+                            ).withValues(alpha: 0.2),
+                          ),
                         ),
                         child: CircleAvatar(
                           radius: 38,
-                          backgroundColor: const Color(0xFF4E60EE),
-                          backgroundImage:
-                              member.profileImagePath != null &&
-                                      member.profileImagePath!.isNotEmpty
-                                  ? NetworkImage(member.profileImagePath!)
-                                  : null,
+                          backgroundColor: const Color(
+                            0xFFFF6B6B,
+                          ).withValues(alpha: 0.15),
+                          backgroundImage: getProfileImageProvider(
+                            member.profileImagePath,
+                          ),
                           child:
-                              member.profileImagePath == null ||
-                                      member.profileImagePath!.isEmpty
-                                  ? Text(
-                                      _getInitials(member.name),
-                                      style: const TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : null,
+                              getProfileImageProvider(
+                                    member.profileImagePath,
+                                  ) ==
+                                  null
+                              ? Text(
+                                  _getInitials(member.name),
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFFFF6B6B),
+                                  ),
+                                )
+                              : null,
                         ),
                       ),
                     ),
@@ -252,13 +244,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(
-                            color: Color(0xFF00D4FF),
-                            blurRadius: 4,
-                          ),
-                        ],
+                        color: Color(0xFF1E2238),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -266,8 +252,8 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                       member.relation,
                       style: const TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF00D4FF),
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFFF6B6B),
                       ),
                     ),
                   ],
@@ -278,22 +264,45 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
 
             FadeSlideAnimation(
               delay: const Duration(milliseconds: 50),
-              child: Column(
-                children: [
-                  _buildDetailRow(
-                    icon: Icons.calendar_today_outlined,
-                    label: 'Date',
-                    value: formattedDob,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFFF6B6B).withValues(alpha: 0.12),
                   ),
-                  _buildDetailRow(
-                    icon: Icons.access_time_rounded,
-                    label: 'Age',
-                    value: age != null ? '$age Years' : 'Not provided',
-                  ),
-                ],
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF1E2238).withValues(alpha: 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    _buildDetailRow(
+                      icon: Icons.calendar_today_outlined,
+                      label: 'Date',
+                      value: formattedDob,
+                    ),
+                    Divider(
+                      height: 1,
+                      color: const Color(0xFF1E2238).withValues(alpha: 0.06),
+                    ),
+                    _buildDetailRow(
+                      icon: Icons.access_time_rounded,
+                      label: 'Age',
+                      value: age != null ? '$age Years' : 'Not provided',
+                    ),
+                  ],
+                ),
               ),
             ),
-
 
             // --- SPECIAL DATES SECTION ---
             if (member.specialDates.isNotEmpty) ...[
@@ -305,13 +314,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Color(0xFF00D4FF),
-                        blurRadius: 4,
-                      ),
-                    ],
+                    color: Color(0xFF1E2238),
                   ),
                 ),
               ),
@@ -327,20 +330,23 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                     special.type == SpecialDateType.marriage;
 
                 return FadeSlideAnimation(
-                  delay: Duration(milliseconds: 150 + (50 * index)),
+                  delay: Duration(milliseconds: (150 + (50 * index)).toInt()),
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-                          blurRadius: 10,
-                          spreadRadius: 1,
-                          offset: const Offset(0, 4),
+                          color: const Color(
+                            0xFF1E2238,
+                          ).withValues(alpha: 0.04),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
@@ -360,13 +366,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                  shadows: [
-                                    Shadow(
-                                      color: Color(0xFF00D4FF),
-                                      blurRadius: 4,
-                                    ),
-                                  ],
+                                  color: Color(0xFF1E2238),
                                 ),
                               ),
                             ),
@@ -376,7 +376,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
+                                color: const Color(0xFFFFF0ED),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
@@ -388,7 +388,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF00D4FF),
+                                  color: Color(0xFFFF6B6B),
                                 ),
                               ),
                             ),
@@ -402,7 +402,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                               'Date: $formatted',
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Colors.white70,
+                                color: Color(0xFF6B7280),
                               ),
                             ),
                             if (isAnniversary && info.yearsElapsed > 0)
@@ -411,7 +411,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF00D4FF),
+                                  color: Color(0xFFFF6B6B),
                                 ),
                               ),
                           ],
@@ -426,7 +426,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: const Color(0xFFF8F9FD),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -434,7 +434,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontStyle: FontStyle.italic,
-                                color: Colors.white70,
+                                color: Color(0xFF6B7280),
                               ),
                             ),
                           ),
@@ -457,8 +457,8 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                     child: OutlinedButton(
                       onPressed: () => _navigateToEdit(context, member),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF00D4FF)),
-                        backgroundColor: const Color(0xFF131B3A),
+                        side: const BorderSide(color: Color(0xFFFF6B6B)),
+                        backgroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -468,7 +468,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF00D4FF),
+                          color: Color(0xFFFF6B6B),
                         ),
                       ),
                     ),
@@ -482,7 +482,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                       onPressed: () => _confirmDelete(context, member),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Color(0xFFEF4444)),
-                        backgroundColor: const Color(0xFF131B3A),
+                        backgroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -504,8 +504,9 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildDetailRow({
     required IconData icon,
@@ -519,13 +520,13 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF00D4FF).withValues(alpha: 0.7)),
+            Icon(icon, size: 18, color: const Color(0xFFFF6B6B)),
             const SizedBox(width: 12),
             Text(
               label,
               style: const TextStyle(
                 fontSize: 13,
-                color: Colors.white70,
+                color: Color(0xFF6B7280),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -535,7 +536,7 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF00D4FF),
+                color: Color(0xFF1E2238),
               ),
             ),
           ],

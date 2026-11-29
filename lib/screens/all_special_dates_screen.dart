@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/special_date.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
+import '../widgets/app_background.dart';
 import '../widgets/family_scope.dart';
 import 'add_member_screen.dart';
 import 'member_details_screen.dart';
@@ -33,46 +35,47 @@ class AllSpecialDatesScreen extends StatelessWidget {
     final controller = FamilyScope.of(context);
     final allSpecialDates = controller.allSpecialDates;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'All Special Dates',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(
-                color: Color(0xFF00D4FF),
-                blurRadius: 4,
-              ),
-            ],
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Color(0xFF1E2238)),
+            onPressed: () => Navigator.of(context).pop(),
           ),
+          title: const Text(
+            'All Special Dates',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          children: [
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            children: [
             // Top Soft Banner
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [const Color(0xFF00D4FF).withValues(alpha: 0.15), const Color(0xFF131B3A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: const Row(
                 children: [
@@ -84,22 +87,16 @@ class AllSpecialDatesScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Cherished Milestones',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
-                            color: Colors.white,
+                            color: Color(0xFF1E2238),
                             fontWeight: FontWeight.bold,
-                            shadows: [
-                              Shadow(
-                                color: Color(0xFF00D4FF),
-                                blurRadius: 4,
-                              ),
-                            ],
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        const Text(
+                        SizedBox(height: 2),
+                        Text(
                           'Anniversaries, memorials, marriage dates, and meaningful family moments.',
-                          style: TextStyle(fontSize: 12, color: Colors.white70, height: 1.3),
+                          style: TextStyle(fontSize: 12, color: Color(0xFF6B7280), height: 1.3),
                         ),
                       ],
                     ),
@@ -118,7 +115,7 @@ class AllSpecialDatesScreen extends StatelessWidget {
                       const Icon(
                         Icons.event_note_outlined,
                         size: 48,
-                        color: Color(0xFF94A3B8),
+                        color: Color(0xFFFF6B6B),
                       ),
                       const SizedBox(height: 12),
                       const Text(
@@ -126,21 +123,21 @@ class AllSpecialDatesScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFF1E2238),
                         ),
                       ),
                       const SizedBox(height: 4),
                       const Text(
                         'Add anniversaries, marriage dates, or memorial dates when adding or editing family members.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: Colors.white54),
+                        style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
                       ),
                       const SizedBox(height: 20),
                       FilledButton(
                         onPressed: () => _navigateToAdd(context),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF00D4FF),
-                          foregroundColor: const Color(0xFF0A0E27),
+                          backgroundColor: const Color(0xFFFF6B6B),
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -159,13 +156,7 @@ class AllSpecialDatesScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Color(0xFF00D4FF),
-                        blurRadius: 4,
-                      ),
-                    ],
+                    color: Color(0xFF1E2238),
                   ),
                 ),
               ),
@@ -184,15 +175,14 @@ class AllSpecialDatesScreen extends StatelessWidget {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                        offset: const Offset(0, 4),
+                        color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
@@ -219,13 +209,7 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                         style: const TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                          shadows: [
-                                            Shadow(
-                                              color: Color(0xFF00D4FF),
-                                              blurRadius: 4,
-                                            ),
-                                          ],
+                                          color: Color(0xFF1E2238),
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -233,8 +217,8 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                         'For ${member.name} (${member.relation})',
                                         style: const TextStyle(
                                           fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF00D4FF),
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFFFF6B6B),
                                         ),
                                       ),
                                     ],
@@ -244,8 +228,8 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
                                     color: info.isToday
-                                        ? const Color(0xFFFDF0F5)
-                                        : const Color(0xFFEFFBF4),
+                                        ? const Color(0xFFFFF0ED)
+                                        : const Color(0xFFF3F4F6),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
@@ -258,15 +242,15 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                       color: info.isToday
-                                          ? const Color(0xFFDB2777)
-                                          : const Color(0xFF00D4FF),
+                                          ? const Color(0xFFFF6B6B)
+                                          : const Color(0xFF6B7280),
                                     ),
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
-                            const Divider(height: 12),
+                            Divider(height: 12, color: const Color(0xFF1E2238).withValues(alpha: 0.06)),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -274,7 +258,7 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                   'Date: $formattedDate',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF6B7280),
                                   ),
                                 ),
                                 if (isAnniversary && info.yearsElapsed > 0)
@@ -283,7 +267,7 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF00D4FF),
+                                      color: Color(0xFFFF6B6B),
                                     ),
                                   ),
                               ],
@@ -294,14 +278,14 @@ class AllSpecialDatesScreen extends StatelessWidget {
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.05),
+                                  color: const Color(0xFFF8F9FD),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   special.notes!,
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Colors.white70,
+                                    color: Color(0xFF6B7280),
                                     fontStyle: FontStyle.italic,
                                   ),
                                 ),
@@ -319,6 +303,7 @@ class AllSpecialDatesScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

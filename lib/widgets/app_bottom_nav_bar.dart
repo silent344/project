@@ -15,15 +15,15 @@ class AppBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF00D4FF);
-    const unselectedColor = Colors.white54;
+    const primaryColor = Color(0xFFFF6B6B);
+    const unselectedColor = Color(0xFF9CA3AF);
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF131B3A),
+        color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
+            color: const Color(0xFF1E2238).withValues(alpha: 0.06),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -69,15 +69,19 @@ class AppBottomNavBar extends StatelessWidget {
                 onPressed: onAddPressed,
                 scaleDown: 0.9,
                 child: Container(
-                  width: 48,
-                  height: 48,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
-                    color: primaryColor,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFF7E67), Color(0xFFFF6B6B)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: primaryColor.withValues(alpha: 0.35),
-                        blurRadius: 10,
+                        color: const Color(0xFFFF6B6B).withValues(alpha: 0.35),
+                        blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
                     ],

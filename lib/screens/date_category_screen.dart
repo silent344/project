@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/date_category.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
+import '../widgets/app_background.dart';
 import '../widgets/family_scope.dart';
 import 'add_member_screen.dart';
 import 'member_details_screen.dart';
@@ -64,46 +66,47 @@ class DateCategoryScreen extends StatelessWidget {
     final controller = FamilyScope.of(context);
     final records = controller.getDateRecordsByCategory(category);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          _getScreenTitle(),
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(
-                color: Color(0xFF00D4FF),
-                blurRadius: 4,
-              ),
-            ],
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Color(0xFF1E2238)),
+            onPressed: () => Navigator.of(context).pop(),
           ),
+          title: Text(
+            _getScreenTitle(),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          children: [
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            children: [
             // Top Soft Banner
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [const Color(0xFF00D4FF).withValues(alpha: 0.15), const Color(0xFF131B3A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
@@ -117,20 +120,14 @@ class DateCategoryScreen extends StatelessWidget {
                           '${records.length} ${_getCountLabel(records.length)}',
                           style: const TextStyle(
                             fontSize: 16,
-                            color: Colors.white,
+                            color: Color(0xFF1E2238),
                             fontWeight: FontWeight.bold,
-                            shadows: [
-                              Shadow(
-                                color: Color(0xFF00D4FF),
-                                blurRadius: 4,
-                              ),
-                            ],
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           _getBannerSubtitle(),
-                          style: const TextStyle(fontSize: 12, color: Colors.white70, height: 1.3),
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280), height: 1.3),
                         ),
                       ],
                     ),
@@ -150,11 +147,11 @@ class DateCategoryScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: const Color(0xFFFFF0ED),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
+                              color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
                               blurRadius: 10,
                             ),
                           ],
@@ -167,27 +164,21 @@ class DateCategoryScreen extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              color: Color(0xFF00D4FF),
-                              blurRadius: 4,
-                            ),
-                          ],
+                          color: Color(0xFF1E2238),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         category.emptyStateMessage,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 13, color: Colors.white54),
+                        style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
                       ),
                       const SizedBox(height: 20),
                       FilledButton(
                         onPressed: () => _navigateToAdd(context),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF00D4FF),
-                          foregroundColor: const Color(0xFF0A0E27),
+                          backgroundColor: const Color(0xFFFF6B6B),
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -209,13 +200,7 @@ class DateCategoryScreen extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(
-                            color: Color(0xFF00D4FF),
-                            blurRadius: 4,
-                          ),
-                        ],
+                        color: Color(0xFF1E2238),
                       ),
                     ),
                     Text(
@@ -223,7 +208,7 @@ class DateCategoryScreen extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white70,
+                        color: Color(0xFF9CA3AF),
                       ),
                     ),
                   ],
@@ -233,6 +218,7 @@ class DateCategoryScreen extends StatelessWidget {
             ],
           ],
         ),
+      ),
       ),
     );
   }
@@ -244,19 +230,6 @@ class DateCategoryScreen extends StatelessWidget {
     return category.pluralLabel;
   }
 
-  List<Color> _getBannerGradient() {
-    switch (category) {
-      case DateCategory.birthday:
-        return const [Color(0xFFFDF0F5), Color(0xFFEFF6FF)];
-      case DateCategory.anniversary:
-        return const [Color(0xFFF6F0FD), Color(0xFFEFFBF4)];
-      case DateCategory.marriage:
-        return const [Color(0xFFEFFBF4), Color(0xFFEBF3FF)];
-      case DateCategory.special:
-        return const [Color(0xFFFEF6EE), Color(0xFFFAF5FF)];
-    }
-  }
-
   Widget _buildRecordCard(BuildContext context, DateRecord record, int index) {
     final formattedDate = AppDateFormatter.formatDate(record.date);
 
@@ -265,15 +238,14 @@ class DateCategoryScreen extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+          border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-              blurRadius: 10,
-              spreadRadius: 1,
-              offset: const Offset(0, 4),
+              color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -302,13 +274,7 @@ class DateCategoryScreen extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0xFF00D4FF),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+                                color: Color(0xFF1E2238),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -318,8 +284,8 @@ class DateCategoryScreen extends StatelessWidget {
                                   : 'For ${record.memberName} (${record.memberRelation})',
                               style: const TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF00D4FF),
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFFFF6B6B),
                               ),
                             ),
                           ],
@@ -328,7 +294,9 @@ class DateCategoryScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
+                          color: record.isToday
+                              ? const Color(0xFFFFF0ED)
+                              : const Color(0xFFF3F4F6),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -341,15 +309,15 @@ class DateCategoryScreen extends StatelessWidget {
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: record.isToday
-                                ? const Color(0xFFDB2777)
-                                : const Color(0xFF00D4FF),
+                                ? const Color(0xFFFF6B6B)
+                                : const Color(0xFF6B7280),
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Divider(height: 12, color: Colors.white12),
+                  Divider(height: 12, color: const Color(0xFF1E2238).withValues(alpha: 0.06)),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -357,7 +325,7 @@ class DateCategoryScreen extends StatelessWidget {
                         'Date: $formattedDate',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.white60,
+                          color: Color(0xFF6B7280),
                         ),
                       ),
                       if (category == DateCategory.birthday && record.milestoneNumber > 0)
@@ -366,7 +334,7 @@ class DateCategoryScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFDB2777),
+                            color: Color(0xFFFF6B6B),
                           ),
                         )
                       else if ((category == DateCategory.anniversary || category == DateCategory.marriage) &&
@@ -376,7 +344,7 @@ class DateCategoryScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF00D4FF),
+                            color: Color(0xFFFF6B6B),
                           ),
                         ),
                     ],
@@ -387,14 +355,14 @@ class DateCategoryScreen extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: const Color(0xFFF8F9FD),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         record.notes!,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.white70,
+                          color: Color(0xFF6B7280),
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -402,10 +370,10 @@ class DateCategoryScreen extends StatelessWidget {
                   ],
                 ],
             ),
-            ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

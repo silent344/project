@@ -1,4 +1,3 @@
-import 'reminder_settings.dart';
 import 'special_date.dart';
 
 class FamilyMember {
@@ -41,6 +40,7 @@ class FamilyMember {
     );
   }
 
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,

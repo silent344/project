@@ -83,15 +83,17 @@ class DateRecord {
     required this.milestoneNumber,
   });
 
-  /// Factory to create a DateRecord from a FamilyMember's Birthday
-  factory DateRecord.fromBirthday(FamilyMember member) {
-    final info = AgeCalculator.calculateUpcomingBirthday(member.primaryBirthday!);
+  /// Factory to create a DateRecord from a FamilyMember's Birthday (returns null if member has no birthday)
+  static DateRecord? fromBirthday(FamilyMember member) {
+    final dob = member.primaryBirthday;
+    if (dob == null) return null;
+    final info = AgeCalculator.calculateUpcomingBirthday(dob);
     return DateRecord(
       id: '${member.id}_dob',
       memberId: member.id,
       memberName: member.name,
       memberRelation: member.relation,
-      date: member.primaryBirthday!,
+      date: dob,
       category: DateCategory.birthday,
       title: "${member.name}'s Birthday",
       notes: null,

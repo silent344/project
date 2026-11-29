@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/reminder_settings.dart';
+import '../services/notification_service.dart';
+import 'celebration_notification_banner.dart';
 
 class ReminderSettingsDialog extends StatefulWidget {
   final ReminderSettings initialSettings;
@@ -19,6 +21,7 @@ class ReminderSettingsDialog extends StatefulWidget {
     return showModalBottomSheet<ReminderSettings>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => ReminderSettingsDialog(
         initialSettings: initialSettings,
@@ -75,13 +78,14 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
   @override
   Widget build(BuildContext context) {
     final keyboardPadding = MediaQuery.of(context).viewInsets.bottom;
+    final systemBottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + keyboardPadding),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + systemBottomPadding + keyboardPadding),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0E27),
+        color: Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -97,15 +101,14 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
+                      color: Color(0xFF1E2238),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFF6B7280)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -116,9 +119,9 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B3A),
+                color: const Color(0xFFF3F4F6),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
               ),
               child: Row(
                 children: [
@@ -129,10 +132,19 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: !_isCustom ? const Color(0xFF00D4FF).withValues(alpha: 0.2) : Colors.transparent,
+                          color: !_isCustom ? Colors.white : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                           border: !_isCustom 
-                              ? Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.5))
+                              ? Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.3))
+                              : null,
+                          boxShadow: !_isCustom
+                              ? [
+                                  BoxShadow(
+                                    color: const Color(0xFF1E2238).withValues(alpha: 0.05),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
                               : null,
                         ),
                         child: Center(
@@ -141,7 +153,7 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: !_isCustom ? const Color(0xFF00D4FF) : Colors.white70,
+                              color: !_isCustom ? const Color(0xFFFF6B6B) : const Color(0xFF6B7280),
                             ),
                           ),
                         ),
@@ -155,10 +167,19 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: _isCustom ? const Color(0xFF00D4FF).withValues(alpha: 0.2) : Colors.transparent,
+                          color: _isCustom ? Colors.white : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                           border: _isCustom 
-                              ? Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.5))
+                              ? Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.3))
+                              : null,
+                          boxShadow: _isCustom
+                              ? [
+                                  BoxShadow(
+                                    color: const Color(0xFF1E2238).withValues(alpha: 0.05),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
                               : null,
                         ),
                         child: Center(
@@ -167,7 +188,7 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: _isCustom ? const Color(0xFF00D4FF) : Colors.white70,
+                              color: _isCustom ? const Color(0xFFFF6B6B) : const Color(0xFF6B7280),
                             ),
                           ),
                         ),
@@ -184,9 +205,9 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  color: const Color(0xFFF8F9FD),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                 ),
                 child: Column(
                   children: [
@@ -198,24 +219,24 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                             children: [
                               Text(
                                 '1 Day Before Reminder',
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1E2238)),
                               ),
                               SizedBox(height: 2),
                               Text(
                                 '8:00 PM evening before the special day',
-                                style: TextStyle(fontSize: 12, color: Colors.white54),
+                                style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                               ),
                             ],
                           ),
                         ),
                         Switch(
                           value: _enableDayBefore,
-                          activeTrackColor: const Color(0xFF00D4FF),
+                          activeTrackColor: const Color(0xFFFF6B6B),
                           onChanged: (val) => setState(() => _enableDayBefore = val),
                         ),
                       ],
                     ),
-                    Divider(height: 16, color: const Color(0xFF00D4FF).withValues(alpha: 0.2)),
+                    Divider(height: 16, color: const Color(0xFF1E2238).withValues(alpha: 0.08)),
                     Row(
                       children: [
                         const Expanded(
@@ -224,19 +245,19 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                             children: [
                               Text(
                                 'On the Special Day',
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1E2238)),
                               ),
                               SizedBox(height: 2),
                               Text(
                                 '9:00 AM on the day of celebration',
-                                style: TextStyle(fontSize: 12, color: Colors.white54),
+                                style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                               ),
                             ],
                           ),
                         ),
                         Switch(
                           value: _enableDayOf,
-                          activeTrackColor: const Color(0xFF00D4FF),
+                          activeTrackColor: const Color(0xFFFF6B6B),
                           onChanged: (val) => setState(() => _enableDayOf = val),
                         ),
                       ],
@@ -249,16 +270,16 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  color: const Color(0xFFF8F9FD),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'When to notify:',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E2238)),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -267,11 +288,11 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                         ChoiceChip(
                           label: const Text('On the Day', style: TextStyle(fontSize: 12)),
                           selected: _customDaysBefore == 0,
-                          selectedColor: const Color(0xFF00D4FF),
-                          backgroundColor: const Color(0xFF131B3A),
-                          side: BorderSide(color: _customDaysBefore == 0 ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                          selectedColor: const Color(0xFFFF6B6B),
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: _customDaysBefore == 0 ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                           labelStyle: TextStyle(
-                            color: _customDaysBefore == 0 ? const Color(0xFF0A0E27) : Colors.white,
+                            color: _customDaysBefore == 0 ? Colors.white : const Color(0xFF1E2238),
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (sel) {
@@ -281,11 +302,11 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                         ChoiceChip(
                           label: const Text('1 Day Before', style: TextStyle(fontSize: 12)),
                           selected: _customDaysBefore == 1,
-                          selectedColor: const Color(0xFF00D4FF),
-                          backgroundColor: const Color(0xFF131B3A),
-                          side: BorderSide(color: _customDaysBefore == 1 ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                          selectedColor: const Color(0xFFFF6B6B),
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: _customDaysBefore == 1 ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                           labelStyle: TextStyle(
-                            color: _customDaysBefore == 1 ? const Color(0xFF0A0E27) : Colors.white,
+                            color: _customDaysBefore == 1 ? Colors.white : const Color(0xFF1E2238),
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (sel) {
@@ -295,11 +316,11 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                         ChoiceChip(
                           label: const Text('2 Days Before', style: TextStyle(fontSize: 12)),
                           selected: _customDaysBefore == 2,
-                          selectedColor: const Color(0xFF00D4FF),
-                          backgroundColor: const Color(0xFF131B3A),
-                          side: BorderSide(color: _customDaysBefore == 2 ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                          selectedColor: const Color(0xFFFF6B6B),
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: _customDaysBefore == 2 ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                           labelStyle: TextStyle(
-                            color: _customDaysBefore == 2 ? const Color(0xFF0A0E27) : Colors.white,
+                            color: _customDaysBefore == 2 ? Colors.white : const Color(0xFF1E2238),
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (sel) {
@@ -311,7 +332,7 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                     const SizedBox(height: 16),
                     const Text(
                       'Reminder Time:',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E2238)),
                     ),
                     const SizedBox(height: 8),
                     InkWell(
@@ -320,23 +341,23 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0A0E27),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                          border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.2)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.access_time_rounded, color: Color(0xFF00D4FF), size: 20),
+                                const Icon(Icons.access_time_rounded, color: Color(0xFFFF6B6B), size: 20),
                                 const SizedBox(width: 10),
                                 Text(
                                   _formatTime(_customHour, _customMinute),
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: Color(0xFF1E2238),
                                   ),
                                 ),
                               ],
@@ -345,7 +366,7 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
                               'Change Time',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Color(0xFF00D4FF),
+                                color: Color(0xFFFF6B6B),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -358,7 +379,111 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
               ),
             ],
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+
+            // Testing Buttons Row
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFFF6B6B),
+                      side: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.5)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    icon: const Icon(Icons.notifications_active_outlined, size: 16),
+                    label: const Text('Instant Test', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    onPressed: () async {
+                      final notifService = NotificationService();
+                      await notifService.requestPermissions();
+
+                      final testTitle = "🎉 ${widget.personName}'s Special Day!";
+                      const testBody = "Don't forget to celebrate and send your warm wishes. 💖";
+
+                      final error = await notifService.showTestNotification(
+                        title: testTitle,
+                        body: testBody,
+                      );
+                      // Instantly display rich celebratory banner globally
+                      CelebrationBanner.showGlobal(
+                        title: testTitle,
+                        body: testBody,
+                      );
+
+                      if (context.mounted) {
+                        if (error != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Notification Error: $error'),
+                              backgroundColor: Colors.redAccent,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Instant notification sent with sound! 🔔'),
+                              backgroundColor: Color(0xFF10B981),
+                              duration: Duration(seconds: 3),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF6B7280),
+                      side: BorderSide(color: const Color(0xFF1E2238).withValues(alpha: 0.15)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    icon: const Icon(Icons.timer_outlined, size: 16),
+                    label: const Text('10s Alarm Test', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    onPressed: () async {
+                      final notifService = NotificationService();
+                      await notifService.requestPermissions();
+                      await notifService.requestExactAlarmsPermission();
+
+                      final error = await notifService.scheduleTestNotificationInSeconds(10);
+                      final alertTitle = "🎉 ${widget.personName}'s Special Day!";
+                      const alertBody = "Don't forget to celebrate and send your warm wishes. 💖";
+
+                      CelebrationBanner.startCountdownAlarm(
+                        seconds: 10,
+                        title: alertTitle,
+                        body: alertBody,
+                      );
+
+                      if (context.mounted) {
+
+                        if (error != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Error: $error'),
+                              backgroundColor: Colors.redAccent,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Alarm scheduled! Rings in 10s (Check screen/notification). ⏰'),
+                              backgroundColor: Color(0xFF10B981),
+                              duration: Duration(seconds: 4),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 10),
 
             // Save Button
             SizedBox(
@@ -366,11 +491,14 @@ class _ReminderSettingsDialogState extends State<ReminderSettingsDialog> {
               height: 48,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF00D4FF),
-                  foregroundColor: const Color(0xFF0A0E27),
+                  backgroundColor: const Color(0xFFFF6B6B),
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () {
+                onPressed: () async {
+                  // Request permissions if not already granted
+                  NotificationService().requestPermissions();
+
                   final updated = ReminderSettings(
                     isCustom: _isCustom,
                     enableDayBefore: _enableDayBefore,

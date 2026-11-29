@@ -10,6 +10,8 @@ abstract class IStorageService {
   Future<DateTime?> loadNotificationClearDate();
   Future<bool> saveNotificationClearDate(DateTime date);
   Future<bool> clearAll();
+  Future<String> exportBackupJson();
+  Future<bool> importBackupJson(String jsonString);
 }
 
 class StorageService implements IStorageService {
@@ -118,6 +120,50 @@ class StorageService implements IStorageService {
       await prefs.remove(_userNameKey);
       await prefs.remove(_notifClearKey);
       return await prefs.remove(_storageKey);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<String> exportBackupJson() async {
+    final members = await loadMembers();
+    final userName = await loadUserName();
+    final backupData = {
+      'version': '1.0',
+      'exportedAt': DateTime.now().toIso8601String(),
+      'userName': userName,
+      'members': members.map((m) => m.toJson()).toList(),
+    };
+    return const JsonEncoder.withIndent('  ').convert(backupData);
+  }
+
+  @override
+  Future<bool> importBackupJson(String jsonString) async {
+    try {
+      final dynamic decoded = jsonDecode(jsonString);
+      if (decoded is! Map) return false;
+
+      final dynamic membersRaw = decoded['members'];
+      if (membersRaw is! List) return false;
+
+      final List<FamilyMember> members = [];
+      for (final item in membersRaw) {
+        if (item is Map<String, dynamic>) {
+          members.add(FamilyMember.fromJson(item));
+        } else if (item is Map) {
+          members.add(FamilyMember.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+
+      await saveMembers(members);
+
+      final userNameRaw = decoded['userName'];
+      if (userNameRaw is String && userNameRaw.trim().isNotEmpty) {
+        await saveUserName(userNameRaw.trim());
+      }
+
+      return true;
     } catch (_) {
       return false;
     }

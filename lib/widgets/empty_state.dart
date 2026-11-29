@@ -21,8 +21,6 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
@@ -34,14 +32,14 @@ class EmptyState extends StatelessWidget {
               delay: const Duration(milliseconds: 0),
               child: Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFF0ED),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
                   size: 54,
-                  color: theme.colorScheme.primary,
+                  color: const Color(0xFFFF6B6B),
                 ),
               ),
             ),
@@ -51,8 +49,10 @@ class EmptyState extends StatelessWidget {
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
+                style: const TextStyle(
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E2238),
                 ),
               ),
             ),
@@ -62,8 +62,9 @@ class EmptyState extends StatelessWidget {
               child: Text(
                 message,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF6B7280),
                 ),
               ),
             ),
@@ -76,6 +77,8 @@ class EmptyState extends StatelessWidget {
                   icon: Icon(buttonIcon ?? Icons.add),
                   label: Text(buttonText!),
                   style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF6B6B),
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

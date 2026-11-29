@@ -20,17 +20,22 @@ class SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+          color: const Color(0xFFFF6B6B).withValues(alpha: 0.12),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1E2238).withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -38,7 +43,7 @@ class SummaryCard extends StatelessWidget {
             child: _buildItem(
               context: context,
               icon: Icons.people_alt_outlined,
-              iconColor: Colors.blue.shade600,
+              iconColor: const Color(0xFFFF6B6B),
               label: 'Members',
               value: '$totalMembers',
               onTap: onTotalTap,
@@ -47,13 +52,13 @@ class SummaryCard extends StatelessWidget {
           Container(
             height: 36,
             width: 1,
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            color: const Color(0xFF1E2238).withValues(alpha: 0.08),
           ),
           Expanded(
             child: _buildItem(
               context: context,
               icon: Icons.cake,
-              iconColor: Colors.amber.shade700,
+              iconColor: const Color(0xFFFFB020),
               label: "Today's DOB",
               value: '$todaysBirthdays',
               highlight: todaysBirthdays > 0,
@@ -63,13 +68,13 @@ class SummaryCard extends StatelessWidget {
           Container(
             height: 36,
             width: 1,
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            color: const Color(0xFF1E2238).withValues(alpha: 0.08),
           ),
           Expanded(
             child: _buildItem(
               context: context,
               icon: Icons.upcoming_outlined,
-              iconColor: Colors.purple.shade600,
+              iconColor: const Color(0xFFFF7E67),
               label: 'Upcoming',
               value: '$upcomingBirthdays',
               onTap: onUpcomingTap,

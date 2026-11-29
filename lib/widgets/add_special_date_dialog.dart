@@ -22,6 +22,7 @@ class AddSpecialDateSheet extends StatefulWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => AddSpecialDateSheet(
         initialSpecialDate: initialSpecialDate,
@@ -57,7 +58,7 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
       _selectedDate = widget.initialSpecialDate!.date;
       _reminderSettings = widget.initialSpecialDate!.reminderSettings;
     } else {
-      _selectedType = SpecialDateType.anniversary;
+      _selectedType = SpecialDateType.birthday;
       _titleController = TextEditingController(
         text: SpecialDateType.anniversary.label,
       );
@@ -136,13 +137,14 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
   @override
   Widget build(BuildContext context) {
     final keyboardPadding = MediaQuery.of(context).viewInsets.bottom;
+    final systemBottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + keyboardPadding),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + systemBottomPadding + keyboardPadding),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0E27),
+        color: Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
       ),
       child: SingleChildScrollView(
         child: Form(
@@ -161,14 +163,13 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
+                      color: Color(0xFF1E2238),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: Colors.white70,
+                      color: Color(0xFF6B7280),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -182,7 +183,7 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white70,
+                  color: Color(0xFF6B7280),
                 ),
               ),
               const SizedBox(height: 8),
@@ -197,13 +198,13 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: isSelected
-                          ? const Color(0xFF0A0E27)
-                          : Colors.white,
+                          ? Colors.white
+                          : const Color(0xFF1E2238),
                     ),
                     selected: isSelected,
-                    selectedColor: const Color(0xFF00D4FF),
-                    backgroundColor: const Color(0xFF131B3A),
-                    side: BorderSide(color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    selectedColor: const Color(0xFFFF6B6B),
+                    backgroundColor: const Color(0xFFF3F4F6),
+                    side: BorderSide(color: isSelected ? const Color(0xFFFF6B6B) : const Color(0xFFE5E7EB)),
                     onSelected: (selected) {
                       if (selected) {
                         setState(() {
@@ -226,26 +227,30 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
               TextFormField(
                 controller: _titleController,
                 textCapitalization: TextCapitalization.words,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: Color(0xFF1E2238)),
                 decoration: InputDecoration(
                   labelText: 'Title / Event Name',
-                  labelStyle: const TextStyle(color: Colors.white),
+                  labelStyle: const TextStyle(color: Color(0xFF6B7280)),
                   hintText: 'e.g. Wedding Anniversary, Memorial Date',
-                  hintStyle: const TextStyle(color: Colors.white54),
+                  hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
                   prefixIcon: const Icon(
                     Icons.event_rounded,
-                    color: Color(0xFF00D4FF),
+                    color: Color(0xFFFF6B6B),
                     size: 20,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  fillColor: const Color(0xFFF8F9FD),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFFF6B6B), width: 1.5),
                   ),
                 ),
                 validator: (val) {
@@ -264,33 +269,37 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                 child: IgnorePointer(
                   child: TextFormField(
                     readOnly: true,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Color(0xFF1E2238)),
                     decoration: InputDecoration(
                       labelText: 'Date of Event',
-                      labelStyle: const TextStyle(color: Colors.white),
+                      labelStyle: const TextStyle(color: Color(0xFF6B7280)),
                       hintText: _selectedDate != null
                           ? AppDateFormatter.formatDate(_selectedDate!)
                           : 'Select Date',
-                      hintStyle: const TextStyle(color: Colors.white54),
+                      hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
                       prefixIcon: const Icon(
                         Icons.calendar_today_outlined,
-                        color: Color(0xFF00D4FF),
+                        color: Color(0xFFFF6B6B),
                         size: 20,
                       ),
                       suffixIcon: const Icon(
                         Icons.calendar_month_outlined,
-                        color: Color(0xFF00D4FF),
+                        color: Color(0xFFFF6B6B),
                         size: 20,
                       ),
                       filled: true,
-                      fillColor: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                      fillColor: const Color(0xFFF8F9FD),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                        borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                        borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Color(0xFFFF6B6B), width: 1.5),
                       ),
                     ),
                   ),
@@ -303,30 +312,34 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                 controller: _notesController,
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: Color(0xFF1E2238)),
                 decoration: InputDecoration(
                   labelText: 'Notes / Write about this date',
-                  labelStyle: const TextStyle(color: Colors.white),
+                  labelStyle: const TextStyle(color: Color(0xFF6B7280)),
                   hintText:
                       'Add thoughts, memories, traditions, or celebration plans...',
-                  hintStyle: const TextStyle(color: Colors.white54),
+                  hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
                   prefixIcon: const Padding(
                     padding: EdgeInsets.only(bottom: 40),
                     child: Icon(
                       Icons.edit_note_outlined,
-                      color: Color(0xFF00D4FF),
+                      color: Color(0xFFFF6B6B),
                       size: 22,
                     ),
                   ),
                   filled: true,
-                  fillColor: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  fillColor: const Color(0xFFF8F9FD),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFFF6B6B), width: 1.5),
                   ),
                 ),
               ),
@@ -342,21 +355,21 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                    color: const Color(0xFFF8F9FD),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                    border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                   ),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                          color: const Color(0xFFFFF0ED),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.notifications_active_rounded,
-                          color: Color(0xFF00D4FF),
+                          color: Color(0xFFFF6B6B),
                           size: 20,
                         ),
                       ),
@@ -370,7 +383,7 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: Color(0xFF1E2238),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -378,7 +391,7 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                               _reminderSettings.summaryText,
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Colors.white70,
+                                color: Color(0xFF6B7280),
                               ),
                             ),
                           ],
@@ -387,7 +400,7 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                       TextButton(
                         onPressed: _openReminderSettings,
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF00D4FF),
+                          foregroundColor: const Color(0xFFFF6B6B),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 4,
@@ -414,8 +427,8 @@ class _AddSpecialDateSheetState extends State<AddSpecialDateSheet> {
                 child: FilledButton(
                   onPressed: _submit,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF00D4FF),
-                    foregroundColor: const Color(0xFF0A0E27),
+                    backgroundColor: const Color(0xFFFF6B6B),
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),

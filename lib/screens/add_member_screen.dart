@@ -1,14 +1,16 @@
-import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import '../models/family_member.dart';
-import '../models/reminder_settings.dart';
 import '../models/special_date.dart';
 import '../utils/date_utils.dart';
+import '../utils/image_helper.dart';
 import '../widgets/add_special_date_dialog.dart';
+import '../widgets/app_background.dart';
 import '../widgets/family_scope.dart';
-import '../widgets/reminder_settings_dialog.dart';
 import '../widgets/animations/fade_slide_animation.dart';
 
 class AddMemberScreen extends StatefulWidget {
@@ -27,10 +29,10 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
   String _selectedRelation = 'Son';
   bool _isCustomRelation = false;
   bool _isSaving = false;
-  File? _profileImage;
+  String? _profileImageBase64;
+  DateTime? _selectedBirthday;
 
   final List<SpecialDate> _specialDates = [];
-  ReminderSettings _reminderSettings = const ReminderSettings();
 
   final List<String> _predefinedRelations = [
     'Son',
@@ -60,29 +62,42 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(
       source: ImageSource.gallery,
+      maxWidth: 600,
+      maxHeight: 600,
       imageQuality: 70,
     );
 
     if (pickedFile != null) {
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: pickedFile.path,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop Profile Picture',
-            toolbarColor: const Color(0xFF0A0E27),
-            toolbarWidgetColor: const Color(0xFF00D4FF),
-            initAspectRatio: CropAspectRatioPreset.square,
-            lockAspectRatio: false,
-          ),
-          IOSUiSettings(title: 'Crop Profile Picture'),
-        ],
-      );
+      if (!kIsWeb) {
+        try {
+          final croppedFile = await ImageCropper().cropImage(
+            sourcePath: pickedFile.path,
+            uiSettings: [
+              AndroidUiSettings(
+                toolbarTitle: 'Crop Profile Picture',
+                toolbarColor: Colors.white,
+                toolbarWidgetColor: const Color(0xFFFF6B6B),
+                initAspectRatio: CropAspectRatioPreset.square,
+                lockAspectRatio: false,
+              ),
+              IOSUiSettings(title: 'Crop Profile Picture'),
+            ],
+          );
 
-      if (croppedFile != null) {
-        setState(() {
-          _profileImage = File(croppedFile.path);
-        });
+          if (croppedFile != null) {
+            final bytes = await croppedFile.readAsBytes();
+            setState(() {
+              _profileImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+            });
+            return;
+          }
+        } catch (_) {}
       }
+
+      final bytes = await pickedFile.readAsBytes();
+      setState(() {
+        _profileImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      });
     }
   }
 
@@ -132,19 +147,29 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
     final controller = FamilyScope.read(context);
     final newId = DateTime.now().microsecondsSinceEpoch.toString();
 
-    String? profileImageUrl;
-    if (_profileImage != null) {
-      profileImageUrl = await controller.uploadProfilePicture(
-        newId,
-        _profileImage!,
-      );
+    // Ensure _selectedBirthday is saved into specialDates
+    if (_selectedBirthday != null) {
+      final existingIndex = _specialDates.indexWhere((d) => d.type == SpecialDateType.birthday);
+      if (existingIndex != -1) {
+        _specialDates[existingIndex] = _specialDates[existingIndex].copyWith(date: _selectedBirthday!);
+      } else {
+        _specialDates.insert(
+          0,
+          SpecialDate(
+            id: 'dob_$newId',
+            title: 'Birthday',
+            type: SpecialDateType.birthday,
+            date: _selectedBirthday!,
+          ),
+        );
+      }
     }
 
     final newMember = FamilyMember(
       id: newId,
       name: _nameController.text.trim(),
       relation: finalRelation,
-      profileImagePath: profileImageUrl,
+      profileImagePath: _profileImageBase64,
       specialDates: _specialDates,
     );
 
@@ -182,21 +207,21 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Colors.white54, fontSize: 14),
-      prefixIcon: Icon(prefixIcon, color: const Color(0xFF00D4FF), size: 20),
+      hintStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 14),
+      prefixIcon: Icon(prefixIcon, color: const Color(0xFFFF6B6B), size: 20),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFF131B3A).withValues(alpha: 0.7),
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(
-          color: const Color(0xFF00D4FF).withValues(alpha: 0.3),
+          color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF00D4FF), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFFFF6B6B), width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -211,34 +236,37 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 18,
-            color: Colors.white,
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 18,
+              color: Color(0xFF1E2238),
+            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Add Family Member',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
+          title: const Text(
+            'Add Family Member',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
+            ),
           ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children:
                 [
@@ -252,40 +280,36 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                             width: 90,
                             height: 90,
                             decoration: BoxDecoration(
-                              color: const Color(
-                                0xFF00D4FF,
-                              ).withValues(alpha: 0.1),
+                              color: const Color(0xFFFFF0ED),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(
-                                  0xFF00D4FF,
-                                ).withValues(alpha: 0.3),
+                                color: const Color(0xFFFF6B6B).withValues(alpha: 0.25),
                                 width: 1.5,
                               ),
-                              image: _profileImage != null
+                              image: getProfileImageProvider(_profileImageBase64) != null
                                   ? DecorationImage(
-                                      image: FileImage(_profileImage!),
+                                      image: getProfileImageProvider(_profileImageBase64)!,
                                       fit: BoxFit.cover,
                                     )
                                   : null,
                             ),
-                            child: _profileImage == null
+                            child: getProfileImageProvider(_profileImageBase64) == null
                                 ? const Center(
                                     child: Icon(
                                       Icons.add_a_photo_rounded,
                                       size: 32,
-                                      color: Color(0xFF00D4FF),
+                                      color: Color(0xFFFF6B6B),
                                     ),
                                   )
                                 : null,
                           ),
                         ),
-                        if (_profileImage != null) ...[
+                        if (_profileImageBase64 != null) ...[
                           const SizedBox(height: 8),
                           TextButton.icon(
                             onPressed: () {
                               setState(() {
-                                _profileImage = null;
+                                _profileImageBase64 = null;
                               });
                             },
                             icon: const Icon(
@@ -311,7 +335,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Color(0xFF1E2238)),
                     decoration: _buildInputDecoration(
                       hintText: 'Full Name *',
                       prefixIcon: Icons.person_outline_rounded,
@@ -332,20 +356,20 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: const Color(0xFF00D4FF).withValues(alpha: 0.3),
+                        color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
                       ),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _isCustomRelation ? 'Other' : _selectedRelation,
                         isExpanded: true,
-                        dropdownColor: const Color(0xFF131B3A),
+                        dropdownColor: Colors.white,
                         icon: const Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFF00D4FF),
+                          color: Color(0xFFFF6B6B),
                         ),
                         items: _predefinedRelations.map((rel) {
                           return DropdownMenuItem<String>(
@@ -355,14 +379,14 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                                 const Icon(
                                   Icons.people_outline_rounded,
                                   size: 20,
-                                  color: Color(0xFF00D4FF),
+                                  color: Color(0xFFFF6B6B),
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
                                   rel,
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    color: Colors.white,
+                                    color: Color(0xFF1E2238),
                                   ),
                                 ),
                               ],
@@ -388,7 +412,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                     TextFormField(
                       controller: _customRelationController,
                       textCapitalization: TextCapitalization.words,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Color(0xFF1E2238)),
                       decoration: _buildInputDecoration(
                         hintText: 'Specify Relation * (e.g. Mentor, Cousin)',
                         prefixIcon: Icons.edit_outlined,
@@ -404,15 +428,83 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                   ],
                   const SizedBox(height: 12),
 
+                  // Date of Birth (Birthday)
+                  InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _selectedBirthday ?? DateTime(2000, 1, 1),
+                        firstDate: DateTime(1900),
+                        lastDate: DateTime.now(),
+                        builder: (context, child) {
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              colorScheme: const ColorScheme.light(
+                                primary: Color(0xFFFF6B6B),
+                                onPrimary: Colors.white,
+                                surface: Colors.white,
+                                onSurface: Color(0xFF1E2238),
+                              ),
+                            ),
+                            child: child!,
+                          );
+                        },
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          _selectedBirthday = picked;
+                        });
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.cake_outlined, color: Color(0xFFFF6B6B), size: 20),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _selectedBirthday != null
+                                  ? 'Birthday: ${AppDateFormatter.formatDate(_selectedBirthday!)}'
+                                  : 'Select Date of Birth (Optional)',
+                              style: TextStyle(
+                                color: _selectedBirthday != null ? const Color(0xFF1E2238) : const Color(0xFF9CA3AF),
+                                fontSize: 14,
+                                fontWeight: _selectedBirthday != null ? FontWeight.w600 : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                          if (_selectedBirthday != null)
+                            IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF6B7280)),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              onPressed: () => setState(() => _selectedBirthday = null),
+                            )
+                          else
+                            const Icon(Icons.calendar_today_rounded, size: 16, color: Color(0xFFFF6B6B)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
                   // --- SPECIAL DATES SECTION ---
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFF00D4FF).withValues(alpha: 0.3),
+                        color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
                       ),
                     ),
                     child: Column(
@@ -430,13 +522,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    shadows: [
-                                      Shadow(
-                                        color: Color(0xFF00D4FF),
-                                        blurRadius: 4,
-                                      ),
-                                    ],
+                                    color: Color(0xFF1E2238),
                                   ),
                                 ),
                               ],
@@ -449,7 +535,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                                 style: TextStyle(fontSize: 13),
                               ),
                               style: TextButton.styleFrom(
-                                foregroundColor: const Color(0xFF00D4FF),
+                                foregroundColor: const Color(0xFFFF6B6B),
                                 visualDensity: VisualDensity.compact,
                               ),
                             ),
@@ -461,7 +547,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                             'No special dates added (e.g. Anniversaries, Marriage, Memorials).',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.white54,
+                              color: Color(0xFF6B7280),
                             ),
                           ),
                         ] else ...[
@@ -471,12 +557,10 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                               margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
+                                color: const Color(0xFFF8F9FD),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: const Color(
-                                    0xFF00D4FF,
-                                  ).withValues(alpha: 0.2),
+                                  color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
                                 ),
                               ),
                               child: Row(
@@ -496,14 +580,14 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                                           style: const TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
-                                            color: Colors.white,
+                                            color: Color(0xFF1E2238),
                                           ),
                                         ),
                                         Text(
                                           '${special.type.label} • ${AppDateFormatter.formatDate(special.date)}',
                                           style: const TextStyle(
                                             fontSize: 11,
-                                            color: Colors.white70,
+                                            color: Color(0xFF6B7280),
                                           ),
                                         ),
                                         if (special.notes != null &&
@@ -513,7 +597,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                                             style: const TextStyle(
                                               fontSize: 11,
                                               fontStyle: FontStyle.italic,
-                                              color: Colors.white54,
+                                              color: Color(0xFF9CA3AF),
                                             ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -525,7 +609,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                                     icon: const Icon(
                                       Icons.edit_outlined,
                                       size: 16,
-                                      color: Colors.white70,
+                                      color: Color(0xFF6B7280),
                                     ),
                                     onPressed: () =>
                                         _openAddSpecialDateSheet(special),
@@ -561,8 +645,8 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                     child: FilledButton(
                       onPressed: _isSaving ? null : _saveMember,
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF00D4FF),
-                        foregroundColor: const Color(0xFF0A0E27),
+                        backgroundColor: const Color(0xFFFF6B6B),
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -574,7 +658,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFF0A0E27),
+                                color: Colors.white,
                               ),
                             )
                           : const Text(
@@ -582,7 +666,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0A0E27),
+                                color: Colors.white,
                               ),
                             ),
                     ),
@@ -597,6 +681,7 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

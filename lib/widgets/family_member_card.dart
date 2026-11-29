@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/family_member.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
+import '../utils/image_helper.dart';
 import 'relation_badge.dart';
 
 class FamilyMemberCard extends StatelessWidget {
@@ -16,28 +17,28 @@ class FamilyMemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final dob = member.primaryBirthday;
     final age = dob != null ? AgeCalculator.calculateAge(dob) : null;
     final birthdayInfo = dob != null ? AgeCalculator.calculateUpcomingBirthday(dob) : null;
     final formattedDob = dob != null ? AppDateFormatter.formatDate(dob) : 'N/A';
+    final isToday = birthdayInfo?.isToday ?? false;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: birthdayInfo.isToday 
-              ? Colors.amber.shade400 
-              : const Color(0xFF00D4FF).withValues(alpha: 0.3),
-          width: birthdayInfo.isToday ? 2 : 1,
+          color: isToday 
+              ? const Color(0xFFFFB020)
+              : const Color(0xFFFF6B6B).withValues(alpha: 0.15),
+          width: isToday ? 2 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: birthdayInfo.isToday 
-                ? Colors.amber.withValues(alpha: 0.2)
-                : const Color(0xFF00D4FF).withValues(alpha: 0.1),
+            color: isToday 
+                ? const Color(0xFFFFB020).withValues(alpha: 0.15)
+                : const Color(0xFF1E2238).withValues(alpha: 0.05),
             blurRadius: 10,
             spreadRadius: 1,
             offset: const Offset(0, 4),
@@ -66,14 +67,8 @@ class FamilyMemberCard extends StatelessWidget {
                             member.name,
                             style: const TextStyle(
                               fontSize: 16,
-                              color: Colors.white,
+                              color: Color(0xFF1E2238),
                               fontWeight: FontWeight.bold,
-                              shadows: [
-                                Shadow(
-                                  color: Color(0xFF00D4FF),
-                                  blurRadius: 4,
-                                ),
-                              ],
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -92,17 +87,17 @@ class FamilyMemberCard extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.cake_outlined,
                               size: 14,
-                              color: theme.colorScheme.primary,
+                              color: Color(0xFFFF6B6B),
                             ),
                             const SizedBox(width: 4),
                             Text(
-                                '${age != null ? age : "N/A"} Years • $formattedDob',
+                              '${age ?? "N/A"} Years • $formattedDob',
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Colors.white70,
+                                color: Color(0xFF6B7280),
                               ),
                             ),
                           ],
@@ -113,7 +108,7 @@ class FamilyMemberCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.secondaryContainer,
+                            color: const Color(0xFFFFF0ED),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Column(
@@ -122,22 +117,18 @@ class FamilyMemberCard extends StatelessWidget {
                                 birthdayInfo != null
                                     ? '${birthdayInfo.daysRemaining} days'
                                     : 'N/A',
-                                style: TextStyle(
-                                  fontSize: 16,
+                                style: const TextStyle(
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: birthdayInfo?.isToday == true
-                                      ? const Color(0xFF00D4FF)
-                                      : Colors.white,
+                                  color: Color(0xFFFF6B6B),
                                 ),
                               ),
                               Text(
                                 birthdayInfo?.isToday == true ? 'TODAY' : 'UNTIL BDAY',
-                                style: TextStyle(
-                                  fontSize: 9,
+                                style: const TextStyle(
+                                  fontSize: 8,
                                   fontWeight: FontWeight.bold,
-                                  color: birthdayInfo?.isToday == true
-                                      ? const Color(0xFF00D4FF).withValues(alpha: 0.8)
-                                      : Colors.white54,
+                                  color: Color(0xFFFF6B6B),
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -176,10 +167,10 @@ class FamilyMemberCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '🎂 In ${birthdayInfo.daysRemaining} days (turns ${birthdayInfo.turningAge})',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: Colors.deepOrange.shade700,
+                          color: Color(0xFFFF6B6B),
                         ),
                       ),
                     ],
@@ -187,9 +178,9 @@ class FamilyMemberCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(
+              const Icon(
                 Icons.chevron_right_rounded,
-                color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
+                color: Color(0xFFFF6B6B),
               ),
             ],
           ),
@@ -200,32 +191,29 @@ class FamilyMemberCard extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context) {
-    final theme = Theme.of(context);
-    
-    Widget avatarWidget;
-    if (member.profileImagePath != null && member.profileImagePath!.isNotEmpty) {
-      avatarWidget = CircleAvatar(
+    final imageProvider = getProfileImageProvider(member.profileImagePath);
+
+    if (imageProvider != null) {
+      return CircleAvatar(
         radius: 24,
-        backgroundColor: theme.colorScheme.primaryContainer,
-        backgroundImage: NetworkImage(member.profileImagePath!),
-      );
-    } else {
-      final initials = _getInitials(member.name);
-      avatarWidget = CircleAvatar(
-        radius: 24,
-        backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-        child: Text(
-          initials,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 15,
-            color: Color(0xFF00D4FF),
-          ),
-        ),
+        backgroundColor: const Color(0xFFFFF0ED),
+        backgroundImage: imageProvider,
       );
     }
 
-    return avatarWidget;
+    final initials = _getInitials(member.name);
+    return CircleAvatar(
+      radius: 24,
+      backgroundColor: const Color(0xFFFFF0ED),
+      child: Text(
+        initials,
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 15,
+          color: Color(0xFFFF6B6B),
+        ),
+      ),
+    );
   }
 
   String _getInitials(String name) {

@@ -67,18 +67,18 @@ class _EditUserNameDialogState extends State<EditUserNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF0A0E27),
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        side: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.2)),
       ),
       title: const Row(
         children: [
-          Icon(Icons.badge_outlined, color: Color(0xFF00D4FF), size: 22),
+          Icon(Icons.badge_outlined, color: Color(0xFFFF6B6B), size: 22),
           SizedBox(width: 10),
           Text(
             'Edit Your Name',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1E2238)),
           ),
         ],
       ),
@@ -90,38 +90,38 @@ class _EditUserNameDialogState extends State<EditUserNameDialog> {
           children: [
             const Text(
               'Enter the name you want displayed on the home greeting.',
-              style: TextStyle(fontSize: 13, color: Colors.white54),
+              style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _nameController,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Color(0xFF1E2238)),
               decoration: InputDecoration(
                 labelText: 'Your Name',
-                labelStyle: const TextStyle(color: Colors.white),
+                labelStyle: const TextStyle(color: Color(0xFF1E2238)),
                 hintText: 'e.g. User, Alex, Sarah',
-                hintStyle: const TextStyle(color: Colors.white54),
+                hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
                 prefixIcon: const Icon(
                   Icons.person_outline_rounded,
-                  color: Color(0xFF00D4FF),
+                  color: Color(0xFFFF6B6B),
                   size: 20,
                 ),
                 filled: true,
-                fillColor: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                fillColor: const Color(0xFFF8F9FD),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.2)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  borderSide: BorderSide(color: const Color(0xFFFF6B6B).withValues(alpha: 0.2)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(
-                    color: Color(0xFF00D4FF),
+                    color: Color(0xFFFF6B6B),
                     width: 1.5,
                   ),
                 ),
@@ -141,14 +141,14 @@ class _EditUserNameDialogState extends State<EditUserNameDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text(
             'Cancel',
-            style: TextStyle(color: Colors.white54),
+            style: TextStyle(color: Color(0xFF6B7280)),
           ),
         ),
         FilledButton(
           onPressed: _isSaving ? null : _save,
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF00D4FF),
-            foregroundColor: const Color(0xFF0A0E27),
+            backgroundColor: const Color(0xFFFF6B6B),
+            foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -159,7 +159,7 @@ class _EditUserNameDialogState extends State<EditUserNameDialog> {
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFF0A0E27),
+                    color: Colors.white,
                   ),
                 )
               : const Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),

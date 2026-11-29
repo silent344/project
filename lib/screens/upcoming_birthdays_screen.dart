@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../widgets/app_background.dart';
 import '../widgets/app_bottom_nav_bar.dart';
 import '../widgets/birthday_list_item.dart';
 import '../widgets/family_scope.dart';
@@ -33,40 +35,48 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
     final upcomingBirthdays = controller.upcomingBirthdays;
     final totalCount = upcomingBirthdays.length;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E27),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Upcoming Birthdays',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(color: Color(0xFF00D4FF), blurRadius: 4),
-            ],
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Color(0xFF1E2238)),
+            onPressed: () => Navigator.of(context).pop(),
           ),
+          title: const Text(
+            'Upcoming Birthdays',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1E2238),
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 90),
-          children: [
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 90),
+            children: [
             // Birthday Cake Illustration Banner
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               padding: const EdgeInsets.symmetric(vertical: 24),
               decoration: BoxDecoration(
-                color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1E2238).withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Center(
                 child: Column(
@@ -74,11 +84,11 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                        color: const Color(0xFFFFF0ED),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF00D4FF).withValues(alpha: 0.2),
+                            color: const Color(0xFFFF6B6B).withValues(alpha: 0.15),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -95,7 +105,7 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Color(0xFF1E2238),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -108,7 +118,7 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white70,
+                            color: Color(0xFF6B7280),
                           ),
                         ),
                         Text(' ✨', style: TextStyle(fontSize: 14)),
@@ -131,7 +141,7 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Color(0xFF1E2238),
                     ),
                   ),
                   Text(
@@ -139,7 +149,7 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white54,
+                      color: Color(0xFF9CA3AF),
                     ),
                   ),
                 ],
@@ -158,20 +168,20 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: Color(0xFF1E2238),
                         ),
                       ),
                       const SizedBox(height: 4),
                       const Text(
                         'Add family members to see their birthdays here',
-                        style: TextStyle(fontSize: 13, color: Colors.white70),
+                        style: TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
                       ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () => _navigateToAdd(context),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF00D4FF),
-                          foregroundColor: const Color(0xFF0A0E27),
+                          backgroundColor: const Color(0xFFFF6B6B),
+                          foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -206,6 +216,7 @@ class UpcomingBirthdaysScreen extends StatelessWidget {
         },
         onAddPressed: () => _navigateToAdd(context),
       ),
-    );
-  }
+    ),
+  );
+}
 }

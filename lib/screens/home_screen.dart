@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/date_category.dart';
 import '../widgets/birthday_list_item.dart';
 import '../widgets/edit_user_name_dialog.dart';
 import '../widgets/family_scope.dart';
 import '../widgets/member_list_item.dart';
 import '../widgets/section_header.dart';
-import '../widgets/stat_card.dart';
 import 'date_category_screen.dart';
 import 'family_members_screen.dart';
 import 'member_details_screen.dart';
@@ -17,10 +17,7 @@ import '../widgets/glass_stat_card.dart';
 class HomeScreen extends StatelessWidget {
   final VoidCallback? onOpenAddMember;
 
-  const HomeScreen({
-    super.key,
-    this.onOpenAddMember,
-  });
+  const HomeScreen({super.key, this.onOpenAddMember});
 
   void _navigateToDetails(BuildContext context, String memberId) {
     Navigator.push(
@@ -34,18 +31,14 @@ class HomeScreen extends StatelessWidget {
   void _navigateToFamilyMembers(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const FamilyMembersScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const FamilyMembersScreen()),
     );
   }
 
   void _navigateToUpcomingBirthdays(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const UpcomingBirthdaysScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const UpcomingBirthdaysScreen()),
     );
   }
 
@@ -67,272 +60,344 @@ class HomeScreen extends StatelessWidget {
 
     // 4 Category counts from single source of truth
     final birthdayCount = controller.getCategoryCount(DateCategory.birthday);
-    final anniversaryCount = controller.getCategoryCount(DateCategory.anniversary);
+    final anniversaryCount = controller.getCategoryCount(
+      DateCategory.anniversary,
+    );
     final marriageCount = controller.getCategoryCount(DateCategory.marriage);
     final specialDatesCount = controller.getCategoryCount(DateCategory.special);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0E27),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            // Top App Bar Greeting & Notification
-            FadeSlideAnimation(
-              delay: const Duration(milliseconds: 100),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    InkWell(
-                      onTap: () => EditUserNameDialog.show(context),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                Text(
-                                  'Username ',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.white70,
-                                    fontWeight: FontWeight.w500,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              // Top App Bar Greeting & Notification
+              FadeSlideAnimation(
+                delay: const Duration(milliseconds: 100),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        onTap: () => EditUserNameDialog.show(context),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                children: [
+                                  Text(
+                                    'Username ',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF6B7280),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                ),
-                                Text('👋', style: TextStyle(fontSize: 13)),
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                Text(
-                                  controller.userName,
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                                  Text('👋', style: TextStyle(fontSize: 13)),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  Text(
+                                    controller.userName,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF1E2238),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 6),
-                                const Icon(
-                                  Icons.edit_outlined,
-                                  size: 14,
-                                  color: Colors.white70,
-                                ),
-                              ],
-                            ),
-                          ],
+                                  const SizedBox(width: 6),
+                                  const Icon(
+                                    Icons.edit_outlined,
+                                    size: 15,
+                                    color: Color(0xFFFF6B6B),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // 3D Carousel for Categories
+              FadeSlideAnimation(
+                delay: const Duration(milliseconds: 200),
+                child: CategoryCarousel3D(
+                  items: [
+                    GlassStatCard(
+                      count: birthdayCount,
+                      label: 'Birthday',
+                      icon: Icons.cake_outlined,
+                      onTap: () =>
+                          _navigateToCategory(context, DateCategory.birthday),
+                    ),
+                    GlassStatCard(
+                      count: anniversaryCount,
+                      label: 'Anniversary',
+                      icon: Icons.favorite_rounded,
+                      onTap: () => _navigateToCategory(
+                        context,
+                        DateCategory.anniversary,
+                      ),
+                    ),
+                    GlassStatCard(
+                      count: marriageCount,
+                      label: 'Marriage',
+                      icon: Icons.church_outlined,
+                      onTap: () =>
+                          _navigateToCategory(context, DateCategory.marriage),
+                    ),
+                    GlassStatCard(
+                      count: specialDatesCount,
+                      label: 'Special Dates',
+                      icon: Icons.star_outline_rounded,
+                      onTap: () =>
+                          _navigateToCategory(context, DateCategory.special),
                     ),
                   ],
                 ),
               ),
-            ),
 
-            // 3D Carousel for Categories
-            FadeSlideAnimation(
-              delay: const Duration(milliseconds: 200),
-              child: CategoryCarousel3D(
-                items: [
-                  GlassStatCard(
-                    count: birthdayCount,
-                    label: 'Birthday',
-                    icon: Icons.cake_outlined,
-                    onTap: () => _navigateToCategory(context, DateCategory.birthday),
-                  ),
-                  GlassStatCard(
-                    count: anniversaryCount,
-                    label: 'Anniversary',
-                    icon: Icons.favorite_rounded,
-                    onTap: () => _navigateToCategory(context, DateCategory.anniversary),
-                  ),
-                  GlassStatCard(
-                    count: marriageCount,
-                    label: 'Marriage',
-                    icon: Icons.church_outlined,
-                    onTap: () => _navigateToCategory(context, DateCategory.marriage),
-                  ),
-                  GlassStatCard(
-                    count: specialDatesCount,
-                    label: 'Special Dates',
-                    icon: Icons.star_outline_rounded,
-                    onTap: () => _navigateToCategory(context, DateCategory.special),
-                  ),
-                ],
-              ),
-            ),
-
-            // Section 1: Today's Birthdays
-            FadeSlideAnimation(
-              delay: const Duration(milliseconds: 600),
-              child: Column(
-                children: [
-                  SectionHeader(
-                    title: "Today's Birthdays",
-                    onSeeAll: () => _navigateToUpcomingBirthdays(context),
-                  ),
-                  if (todaysBirthdays.isNotEmpty)
-                    ...todaysBirthdays.map(
-                      (m) => TodaysBirthdayItem(
-                        member: m,
-                        onTap: () => _navigateToDetails(context, m.id),
-                      ),
-                    )
-                  else
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF131B3A),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.2)),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.cake_outlined,
-                              color: Color(0xFF00D4FF),
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'No birthdays today',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Check upcoming birthdays to plan ahead!',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.white70,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+              // Section 1: Today's Birthdays
+              FadeSlideAnimation(
+                delay: const Duration(milliseconds: 600),
+                child: Column(
+                  children: [
+                    SectionHeader(
+                      title: "Today's Birthdays",
+                      onSeeAll: () => _navigateToUpcomingBirthdays(context),
                     ),
-                ],
-              ),
-            ),
-
-            // Section 2: Upcoming Birthdays
-            FadeSlideAnimation(
-              delay: const Duration(milliseconds: 700),
-              child: Column(
-                children: [
-                  SectionHeader(
-                    title: 'Upcoming Birthdays',
-                    onSeeAll: () => _navigateToUpcomingBirthdays(context),
-                  ),
-                  if (upcomingBirthdays.isNotEmpty)
-                    ...upcomingBirthdays.take(2).map(
-                          (m) => UpcomingBirthdayItem(
-                            member: m,
-                            onTap: () => _navigateToDetails(context, m.id),
+                    if (todaysBirthdays.isNotEmpty)
+                      ...todaysBirthdays.map(
+                        (m) => TodaysBirthdayItem(
+                          member: m,
+                          onTap: () => _navigateToDetails(context, m.id),
+                        ),
+                      )
+                    else
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFFF6B6B,
+                            ).withValues(alpha: 0.15),
                           ),
-                        )
-                  else
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF131B3A),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.2)),
-                      ),
-                      child: const Text(
-                        'No upcoming birthdays found.',
-                        style: TextStyle(color: Colors.white70, fontSize: 13),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-            // Section 3: All Family Members
-            FadeSlideAnimation(
-              delay: const Duration(milliseconds: 800),
-              child: Column(
-                children: [
-                  SectionHeader(
-                    title: 'All Family Members',
-                    onSeeAll: () => _navigateToFamilyMembers(context),
-                  ),
-                  if (allMembers.isNotEmpty)
-                    ...allMembers.take(4).map(
-                          (m) => MemberListItem(
-                            member: m,
-                            onTap: () => _navigateToDetails(context, m.id),
-                          ),
-                        )
-                  else
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF131B3A),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.2)),
-                      ),
-                      child: Center(
-                        child: Column(
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFF1E2238,
+                              ).withValues(alpha: 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
                           children: [
-                            const Text(
-                              'No family members added yet',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFFFF0ED),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.cake_outlined,
+                                color: Color(0xFFFF6B6B),
+                                size: 20,
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'Tap the + button below to add your first member',
-                              style: TextStyle(color: Colors.white70, fontSize: 12),
-                            ),
-                            if (onOpenAddMember != null) ...[
-                              const SizedBox(height: 12),
-                              FilledButton(
-                                onPressed: onOpenAddMember,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFF4E60EE),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                            const SizedBox(width: 14),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'No birthdays today',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF1E2238),
+                                    ),
                                   ),
-                                ),
-                                child: const Text('Add Member'),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Check upcoming birthdays to plan ahead!',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+
+              // Section 2: Upcoming Birthdays
+              FadeSlideAnimation(
+                delay: const Duration(milliseconds: 700),
+                child: Column(
+                  children: [
+                    SectionHeader(
+                      title: 'Upcoming Birthdays',
+                      onSeeAll: () => _navigateToUpcomingBirthdays(context),
+                    ),
+                    if (upcomingBirthdays.isNotEmpty)
+                      ...upcomingBirthdays
+                          .take(2)
+                          .map(
+                            (m) => UpcomingBirthdayItem(
+                              member: m,
+                              onTap: () => _navigateToDetails(context, m.id),
+                            ),
+                          )
+                    else
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFFF6B6B,
+                            ).withValues(alpha: 0.15),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFF1E2238,
+                              ).withValues(alpha: 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          'No upcoming birthdays found.',
+                          style: TextStyle(
+                            color: Color(0xFF6B7280),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              // Section 3: All Family Members
+              FadeSlideAnimation(
+                delay: const Duration(milliseconds: 800),
+                child: Column(
+                  children: [
+                    SectionHeader(
+                      title: 'All Family Members',
+                      onSeeAll: () => _navigateToFamilyMembers(context),
+                    ),
+                    if (allMembers.isNotEmpty)
+                      ...allMembers
+                          .take(4)
+                          .map(
+                            (m) => MemberListItem(
+                              member: m,
+                              onTap: () => _navigateToDetails(context, m.id),
+                            ),
+                          )
+                    else
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 4,
+                        ),
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFFF6B6B,
+                            ).withValues(alpha: 0.15),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFF1E2238,
+                              ).withValues(alpha: 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              const Text(
+                                'No family members added yet',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E2238),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Text(
+                                'Tap the + button below to add your first member',
+                                style: TextStyle(
+                                  color: Color(0xFF6B7280),
+                                  fontSize: 12,
+                                ),
+                              ),
+                              if (onOpenAddMember != null) ...[
+                                const SizedBox(height: 12),
+                                FilledButton(
+                                  onPressed: onOpenAddMember,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: const Color(0xFFFF6B6B),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  child: const Text('Add Member'),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

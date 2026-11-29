@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/date_category.dart';
 import '../models/family_member.dart';
 import '../utils/date_utils.dart';
+import '../utils/image_helper.dart';
 import 'family_scope.dart';
 
 class RecentNotificationsSheet extends StatelessWidget {
@@ -13,8 +14,9 @@ class RecentNotificationsSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      backgroundColor: const Color(0xFF0A0E27),
+      backgroundColor: Colors.white,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => const RecentNotificationsSheet(),
     );
   }
@@ -43,14 +45,13 @@ class RecentNotificationsSheet extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: [Shadow(color: Color(0xFF00D4FF), blurRadius: 4)],
+                        color: Color(0xFF1E2238),
                       ),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFF6B7280)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -61,22 +62,22 @@ class RecentNotificationsSheet extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                  color: const Color(0xFFF8F9FD),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                 ),
                 child: const Column(
                   children: [
-                    Icon(Icons.notifications_off_outlined, color: Colors.white54, size: 48),
+                    Icon(Icons.notifications_off_outlined, color: Color(0xFFFF6B6B), size: 48),
                     SizedBox(height: 16),
                     Text(
                       "No recent notifications",
-                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: Color(0xFF1E2238), fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     SizedBox(height: 8),
                     Text(
                       "You have no reminders for today or yesterday.",
-                      style: TextStyle(color: Colors.white54, fontSize: 13),
+                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -109,36 +110,41 @@ class RecentNotificationsSheet extends StatelessWidget {
                     return Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF131B3A).withValues(alpha: 0.7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                        border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.15)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
+                            color: const Color(0xFF1E2238).withValues(alpha: 0.04),
                             blurRadius: 8,
-                            offset: const Offset(0, 4),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
                       child: Row(
                         children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF00D4FF).withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.5)),
-                              image: (fullMember != null && fullMember.profileImagePath != null)
-                                  ? DecorationImage(
-                                      image: NetworkImage(fullMember.profileImagePath!),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
-                            ),
-                            child: (fullMember == null || fullMember.profileImagePath == null)
-                                ? Center(child: Text(icon, style: const TextStyle(fontSize: 24)))
-                                : null,
+                          Builder(
+                            builder: (context) {
+                              final imgProvider = getProfileImageProvider(fullMember?.profileImagePath);
+                              return Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF0ED),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: const Color(0xFFFF6B6B).withValues(alpha: 0.25)),
+                                  image: imgProvider != null
+                                      ? DecorationImage(
+                                          image: imgProvider,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : null,
+                                ),
+                                child: imgProvider == null
+                                    ? Center(child: Text(icon, style: const TextStyle(fontSize: 24)))
+                                    : null,
+                              );
+                            },
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -148,7 +154,7 @@ class RecentNotificationsSheet extends StatelessWidget {
                                 Text(
                                   titleStr,
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Color(0xFF1E2238),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
@@ -156,7 +162,7 @@ class RecentNotificationsSheet extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   body,
-                                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                  style: const TextStyle(color: Color(0xFF6B7280), fontSize: 13),
                                 ),
                               ],
                             ),
@@ -178,8 +184,8 @@ class RecentNotificationsSheet extends StatelessWidget {
                   icon: const Icon(Icons.clear_all_rounded, size: 20),
                   label: const Text('Clear All Recent', style: TextStyle(fontWeight: FontWeight.bold)),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF00D4FF),
-                    foregroundColor: const Color(0xFF0A0E27),
+                    backgroundColor: const Color(0xFFFF6B6B),
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                 ),

@@ -91,7 +91,7 @@ class _CategoryCarousel3DState extends State<CategoryCarousel3D> {
             final Matrix4 matrix = Matrix4.identity()
               ..setEntry(3, 2, 0.0015) // Perspective
               ..rotateY(rotationY)
-              ..scale(scale);
+              ..scaleByDouble(scale, scale, 1.0, 1.0);
 
             return Opacity(
               opacity: opacity,
