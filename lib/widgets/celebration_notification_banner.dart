@@ -11,7 +11,9 @@ class CelebrationBanner {
   static void showGlobal({
     required String title,
     required String body,
-    Duration duration = const Duration(seconds: 6),
+    Duration duration = const Duration(seconds: 7),
+    VoidCallback? onTap,
+    String? actionLabel,
   }) {
     final now = DateTime.now();
     if (_lastBannerTitle == title &&
@@ -28,7 +30,14 @@ class CelebrationBanner {
             : null);
 
     if (overlay != null) {
-      _insertBanner(overlay, title: title, body: body, duration: duration);
+      _insertBanner(
+        overlay,
+        title: title,
+        body: body,
+        duration: duration,
+        onTap: onTap,
+        actionLabel: actionLabel,
+      );
     }
   }
 
@@ -36,6 +45,7 @@ class CelebrationBanner {
     required int seconds,
     required String title,
     required String body,
+    VoidCallback? onTap,
   }) {
     final overlay = globalNavigatorKey.currentState?.overlay;
     if (overlay == null) return;
@@ -64,7 +74,12 @@ class CelebrationBanner {
         onDismiss: remove,
         onComplete: () {
           remove();
-          showGlobal(title: title, body: body);
+          showGlobal(
+            title: title,
+            body: body,
+            onTap: onTap,
+            actionLabel: onTap != null ? 'Open Voice Assistant' : null,
+          );
         },
       ),
     );
@@ -78,12 +93,21 @@ class CelebrationBanner {
     required String title,
     required String body,
     Duration duration = const Duration(seconds: 6),
+    VoidCallback? onTap,
+    String? actionLabel,
   }) {
     final overlay = globalNavigatorKey.currentState?.overlay ??
         Overlay.maybeOf(context);
     if (overlay == null) return;
 
-    _insertBanner(overlay, title: title, body: body, duration: duration);
+    _insertBanner(
+      overlay,
+      title: title,
+      body: body,
+      duration: duration,
+      onTap: onTap,
+      actionLabel: actionLabel,
+    );
   }
 
   static OverlayEntry? _currentEntry;
@@ -93,6 +117,8 @@ class CelebrationBanner {
     required String title,
     required String body,
     required Duration duration,
+    VoidCallback? onTap,
+    String? actionLabel,
   }) {
     // Clean up previous banner if active
     if (_currentEntry != null && _currentEntry!.mounted) {
@@ -118,6 +144,13 @@ class CelebrationBanner {
         title: title,
         body: body,
         onDismiss: remove,
+        onTap: onTap != null
+            ? () {
+                remove();
+                onTap();
+              }
+            : null,
+        actionLabel: actionLabel,
       ),
     );
 
@@ -131,11 +164,15 @@ class _CelebrationBannerWidget extends StatefulWidget {
   final String title;
   final String body;
   final VoidCallback onDismiss;
+  final VoidCallback? onTap;
+  final String? actionLabel;
 
   const _CelebrationBannerWidget({
     required this.title,
     required this.body,
     required this.onDismiss,
+    this.onTap,
+    this.actionLabel,
   });
 
   @override
@@ -317,6 +354,31 @@ class _CelebrationBannerWidgetState extends State<_CelebrationBannerWidget>
                       ),
                     ],
                   ),
+                  if (widget.onTap != null) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: widget.onTap,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFFFF6B6B),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                        label: Text(
+                          widget.actionLabel ?? 'Smart Assistant & Wishes',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

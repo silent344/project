@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'controllers/family_controller.dart';
 import 'services/notification_service.dart';
+import 'services/voice_assistant_service.dart';
 import 'services/web_notification_helper.dart';
 import 'widgets/celebration_notification_banner.dart';
 import 'widgets/family_scope.dart';
@@ -11,6 +12,10 @@ import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  final storageService = StorageService();
+  final voiceSettings = await storageService.loadVoiceSettings();
+  await VoiceAssistantService().initialize(voiceSettings);
 
   final notificationService = NotificationService();
   await notificationService.initialize();
@@ -26,7 +31,6 @@ void main() async {
     });
   }
 
-  final storageService = StorageService();
   final familyController = FamilyController(
     storageService,
     notificationService,

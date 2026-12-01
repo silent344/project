@@ -29,3 +29,6 @@
 -keep class com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
 -keep class com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver
 -keep class com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver
+
+# Keep Voice Reminder Assistant components
+-keep class com.example.dob_app.** { *; }

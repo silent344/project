@@ -1,9 +1,5 @@
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:image_cropper/image_cropper.dart';
 import '../models/family_member.dart';
 import '../models/special_date.dart';
 import '../utils/date_utils.dart';
@@ -59,44 +55,10 @@ class _AddMemberScreenState extends State<AddMemberScreen> {
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 600,
-      maxHeight: 600,
-      imageQuality: 70,
-    );
-
-    if (pickedFile != null) {
-      if (!kIsWeb) {
-        try {
-          final croppedFile = await ImageCropper().cropImage(
-            sourcePath: pickedFile.path,
-            uiSettings: [
-              AndroidUiSettings(
-                toolbarTitle: 'Crop Profile Picture',
-                toolbarColor: Colors.white,
-                toolbarWidgetColor: const Color(0xFFFF6B6B),
-                initAspectRatio: CropAspectRatioPreset.square,
-                lockAspectRatio: false,
-              ),
-              IOSUiSettings(title: 'Crop Profile Picture'),
-            ],
-          );
-
-          if (croppedFile != null) {
-            final bytes = await croppedFile.readAsBytes();
-            setState(() {
-              _profileImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-            });
-            return;
-          }
-        } catch (_) {}
-      }
-
-      final bytes = await pickedFile.readAsBytes();
+    final dataUri = await pickAndCompressProfileImage();
+    if (dataUri != null && mounted) {
       setState(() {
-        _profileImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        _profileImageBase64 = dataUri;
       });
     }
   }

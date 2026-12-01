@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/family_member.dart';
+import '../models/reminder_payload.dart';
 import '../models/special_date.dart';
+import '../services/voice_assistant_service.dart';
+import '../services/voice_script_generator.dart';
 import '../utils/age_calculator.dart';
 import '../utils/date_utils.dart';
 import '../utils/image_helper.dart';
 import '../widgets/family_scope.dart';
 import '../widgets/animations/fade_slide_animation.dart';
 import '../widgets/app_background.dart';
+import '../widgets/smart_reminder_assistant_sheet.dart';
 import 'edit_member_screen.dart';
 
 class MemberDetailsScreen extends StatefulWidget {
@@ -20,6 +24,45 @@ class MemberDetailsScreen extends StatefulWidget {
 }
 
 class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
+  ReminderNotificationPayload _buildPayloadForSpecialDate(
+    FamilyMember member,
+    SpecialDate special,
+    UpcomingSpecialDateInfo info,
+    String languageCode,
+  ) {
+    final daysBefore = info.daysRemaining == 1 ? 1 : 0;
+    final ageOrYears = special.type == SpecialDateType.birthday
+        ? AgeCalculator.calculateUpcomingBirthday(special.date).turningAge
+        : info.yearsElapsed;
+    final content = VoiceScriptGenerator.generateNotificationContent(
+      member: member,
+      specialDate: special,
+      daysBefore: daysBefore,
+      ageOrYears: ageOrYears,
+    );
+    final script = VoiceScriptGenerator.generateVoiceAnnouncement(
+      member: member,
+      specialDate: special,
+      daysBefore: daysBefore,
+      languageCode: languageCode,
+      ageOrYears: ageOrYears,
+    );
+    return ReminderNotificationPayload(
+      memberId: member.id,
+      memberName: member.name,
+      relation: member.relation,
+      specialDateId: special.id,
+      occasionTitle: special.title,
+      occasionType: special.type,
+      daysBefore: daysBefore,
+      ageOrYears: ageOrYears,
+      notifTitle: content.title,
+      notifBody: content.body,
+      voiceScript: script,
+      triggerKey: 'manual_${special.id}',
+    );
+  }
+
   Future<void> _navigateToEdit(
     BuildContext context,
     FamilyMember member,
@@ -439,6 +482,86 @@ class _MemberDetailsScreenState extends State<MemberDetailsScreen> {
                             ),
                           ),
                         ],
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  final payload = _buildPayloadForSpecialDate(
+                                    member,
+                                    special,
+                                    info,
+                                    controller.voiceSettings.languageCode,
+                                  );
+                                  VoiceAssistantService().speakAnnouncement(
+                                    payload.voiceScript,
+                                    settings: controller.voiceSettings,
+                                    force: true,
+                                  );
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF1E2238),
+                                  side: BorderSide(
+                                    color: const Color(0xFFFF6B6B)
+                                        .withValues(alpha: 0.3),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.volume_up_rounded,
+                                  size: 16,
+                                  color: Color(0xFFFF6B6B),
+                                ),
+                                label: const Text(
+                                  'Hear Voice',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () {
+                                  final payload = _buildPayloadForSpecialDate(
+                                    member,
+                                    special,
+                                    info,
+                                    controller.voiceSettings.languageCode,
+                                  );
+                                  SmartReminderAssistantSheet.show(
+                                    context,
+                                    payload: payload,
+                                    openWishComposerInitially: true,
+                                  );
+                                },
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFFFF6B6B),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.auto_awesome_rounded,
+                                  size: 15,
+                                ),
+                                label: const Text(
+                                  'Smart Wish',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

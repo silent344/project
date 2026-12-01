@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 import '../models/date_category.dart';
 import '../models/family_member.dart';
 import '../models/special_date.dart';
+import '../models/voice_settings.dart';
+import '../services/backup_export_result.dart';
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
+import '../services/voice_assistant_service.dart';
 import '../utils/age_calculator.dart';
 
 enum SortOption {
@@ -30,9 +33,11 @@ class MemberSpecialDate {
 class FamilyController extends ChangeNotifier {
   final IStorageService _storageService;
   final INotificationService _notificationService;
+  final VoiceAssistantService _voiceService;
 
   List<FamilyMember> _members = [];
   String _userName = 'Kriti';
+  VoiceReminderSettings _voiceSettings = const VoiceReminderSettings();
   bool _isLoading = false;
   DateTime? _notificationClearDate;
   String _searchQuery = '';
@@ -42,13 +47,16 @@ class FamilyController extends ChangeNotifier {
   FamilyController([
     IStorageService? storageService,
     INotificationService? notificationService,
+    VoiceAssistantService? voiceService,
   ])  : _storageService = storageService ?? StorageService(),
-        _notificationService = notificationService ?? NotificationService() {
+        _notificationService = notificationService ?? NotificationService(),
+        _voiceService = voiceService ?? VoiceAssistantService() {
     loadMembers();
   }
 
   bool get isLoading => _isLoading;
   String get userName => _userName;
+  VoiceReminderSettings get voiceSettings => _voiceSettings;
   String get searchQuery => _searchQuery;
   SortOption get sortOption => _sortOption;
   String? get selectedRelationFilter => _selectedRelationFilter;
@@ -59,6 +67,7 @@ class FamilyController extends ChangeNotifier {
   int get totalCount => _members.length;
 
   INotificationService get notificationService => _notificationService;
+  VoiceAssistantService get voiceService => _voiceService;
 
   /// Returns total count of all special dates saved across all members
   int get totalSpecialDatesCount {
@@ -204,6 +213,8 @@ class FamilyController extends ChangeNotifier {
     try {
       _userName = await _storageService.loadUserName();
       _notificationClearDate = await _storageService.loadNotificationClearDate();
+      _voiceSettings = await _storageService.loadVoiceSettings();
+      _voiceService.updateCachedSettings(_voiceSettings);
       _members = await _storageService.loadMembers();
 
       await _notificationService.syncAllNotifications(_members);
@@ -214,6 +225,18 @@ class FamilyController extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Updates voice reminder settings and resyncs scheduled voice alarms
+  Future<bool> updateVoiceSettings(VoiceReminderSettings newSettings) async {
+    _voiceSettings = newSettings;
+    _voiceService.updateCachedSettings(newSettings);
+    final success = await _storageService.saveVoiceSettings(newSettings);
+    if (success) {
+      await _notificationService.syncAllNotifications(_members);
+    }
+    notifyListeners();
+    return success;
   }
 
   /// Updates user name and persists to local storage
@@ -266,16 +289,19 @@ class FamilyController extends ChangeNotifier {
   /// Deletes a member by ID and persists to local storage
   Future<bool> deleteMember(String id) async {
     try {
-      final initialLength = _members.length;
-      _members.removeWhere((m) => m.id == id);
-      if (_members.length != initialLength) {
-        await _storageService.saveMembers(_members);
-        await _notificationService.cancelMemberNotifications(id);
-        await _notificationService.syncAllNotifications(_members);
-        notifyListeners();
-        return true;
-      }
-      return false;
+      final targetIndex = _members.indexWhere((m) => m.id == id);
+      if (targetIndex == -1) return false;
+      final specialIds =
+          _members[targetIndex].specialDates.map((d) => d.id).toList();
+      _members.removeAt(targetIndex);
+      await _storageService.saveMembers(_members);
+      await _notificationService.cancelMemberNotifications(
+        id,
+        specialDateIds: specialIds,
+      );
+      await _notificationService.syncAllNotifications(_members);
+      notifyListeners();
+      return true;
     } catch (e) {
       debugPrint('Error deleting member: $e');
       return false;
@@ -299,6 +325,22 @@ class FamilyController extends ChangeNotifier {
   /// Export backup JSON
   Future<String> exportBackup() async {
     return await _storageService.exportBackupJson();
+  }
+
+  /// Validates a backup JSON payload without altering existing data
+  BackupValidationResult validateBackup(String jsonString) {
+    return _storageService.validateBackupJson(jsonString);
+  }
+
+  /// Applies an already-validated backup payload and refreshes notifications
+  Future<BackupRestoreResult> applyValidatedBackup(
+    BackupValidationResult validated,
+  ) async {
+    final result = await _storageService.applyValidatedBackup(validated);
+    if (result.success) {
+      await loadMembers();
+    }
+    return result;
   }
 
   /// Import backup JSON
