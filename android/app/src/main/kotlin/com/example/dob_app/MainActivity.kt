@@ -12,26 +12,63 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "com.example.dob_app/voice_assistant"
+    private val prefsName = "rimmi_native_prefs"
+    private val bgWakeKey = "bg_wake_enabled"
+    private var voiceChannel: MethodChannel? = null
+
+    private fun isRimmiBgWakeEnabled(): Boolean {
+        return getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            .getBoolean(bgWakeKey, false)
+    }
+
+    private fun setRimmiBgWakeEnabled(enabled: Boolean) {
+        getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(bgWakeKey, enabled)
+            .apply()
+    }
 
     override fun onResume() {
         super.onResume()
         VoiceAlarmStore.setAppForeground(applicationContext, true)
+        if (RimmiWakeService.isServiceRunning) {
+            RimmiWakeService.sendAction(applicationContext, RimmiWakeService.ACTION_PAUSE)
+        }
     }
 
     override fun onPause() {
         VoiceAlarmStore.setAppForeground(applicationContext, false)
+        if (isRimmiBgWakeEnabled() && RimmiWakeService.hasMicPermission(applicationContext)) {
+            RimmiWakeService.sendAction(applicationContext, RimmiWakeService.ACTION_START)
+        }
         super.onPause()
     }
 
     override fun onDestroy() {
         VoiceAlarmStore.setAppForeground(applicationContext, false)
+        RimmiWakeService.transcriptCallback = null
+        RimmiWakeService.stopCallback = null
         super.onDestroy()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        voiceChannel = channel
+
+        RimmiWakeService.transcriptCallback = { transcript ->
+            runOnUiThread {
+                voiceChannel?.invokeMethod("onNativeRimmiTranscript", transcript)
+            }
+        }
+        RimmiWakeService.stopCallback = {
+            setRimmiBgWakeEnabled(false)
+            runOnUiThread {
+                voiceChannel?.invokeMethod("onNativeRimmiStopped", null)
+            }
+        }
+
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "saveVoiceSettings" -> {
                         val map = call.arguments as? Map<*, *>
@@ -114,6 +151,43 @@ class MainActivity : FlutterActivity() {
                         } catch (_: Exception) {
                             result.success(false)
                         }
+                    }
+
+                    "setRimmiBackgroundWake" -> {
+                        val args = call.arguments as? Map<*, *>
+                        val enabled = (args?.get("enabled") as? Boolean) ?: false
+                        val hasPerm = RimmiWakeService.hasMicPermission(applicationContext)
+                        if (enabled && hasPerm) {
+                            setRimmiBgWakeEnabled(true)
+                            RimmiWakeService.sendAction(
+                                applicationContext,
+                                RimmiWakeService.ACTION_START
+                            )
+                            result.success(mapOf("started" to true, "hasPermission" to true))
+                        } else {
+                            setRimmiBgWakeEnabled(false)
+                            if (RimmiWakeService.isServiceRunning) {
+                                RimmiWakeService.sendAction(
+                                    applicationContext,
+                                    RimmiWakeService.ACTION_STOP
+                                )
+                            }
+                            result.success(mapOf("started" to false, "hasPermission" to hasPerm))
+                        }
+                    }
+
+                    "resumeNativeWakeListening" -> {
+                        if (RimmiWakeService.isServiceRunning) {
+                            RimmiWakeService.sendAction(
+                                applicationContext,
+                                RimmiWakeService.ACTION_RESUME
+                            )
+                        }
+                        result.success(true)
+                    }
+
+                    "isRimmiWakeRunning" -> {
+                        result.success(RimmiWakeService.isServiceRunning)
                     }
 
                     else -> result.notImplemented()

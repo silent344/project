@@ -1,4 +1,5 @@
 import '../models/family_member.dart';
+import '../models/note_item.dart';
 
 class BackupExportResult {
   final bool success;
@@ -33,8 +34,10 @@ class BackupValidationResult {
   final String? userName;
   final DateTime? exportedAt;
   final List<FamilyMember> members;
+  final List<AppNote>? notes;
   final int memberCount;
   final int eventCount;
+  final int noteCount;
 
   const BackupValidationResult({
     required this.isValid,
@@ -43,8 +46,10 @@ class BackupValidationResult {
     this.userName,
     this.exportedAt,
     this.members = const [],
+    this.notes,
     this.memberCount = 0,
     this.eventCount = 0,
+    this.noteCount = 0,
   });
 
   const BackupValidationResult.invalid(String message)
@@ -54,20 +59,24 @@ class BackupValidationResult {
         userName = null,
         exportedAt = null,
         members = const [],
+        notes = null,
         memberCount = 0,
-        eventCount = 0;
+        eventCount = 0,
+        noteCount = 0;
 }
 
 class BackupRestoreResult {
   final bool success;
   final int memberCount;
   final int eventCount;
+  final int noteCount;
   final String? errorMessage;
 
   const BackupRestoreResult({
     required this.success,
     this.memberCount = 0,
     this.eventCount = 0,
+    this.noteCount = 0,
     this.errorMessage,
   });
 }

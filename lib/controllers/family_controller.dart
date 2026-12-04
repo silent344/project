@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/date_category.dart';
 import '../models/family_member.dart';
+import '../models/note_item.dart';
 import '../models/special_date.dart';
 import '../models/voice_settings.dart';
 import '../services/backup_export_result.dart';
@@ -36,6 +37,7 @@ class FamilyController extends ChangeNotifier {
   final VoiceAssistantService _voiceService;
 
   List<FamilyMember> _members = [];
+  List<AppNote> _notes = [];
   String _userName = 'Kriti';
   VoiceReminderSettings _voiceSettings = const VoiceReminderSettings();
   bool _isLoading = false;
@@ -64,7 +66,19 @@ class FamilyController extends ChangeNotifier {
 
   List<FamilyMember> get allMembers => List.unmodifiable(_members);
 
+  List<AppNote> get allNotes {
+    final sorted = List<AppNote>.from(_notes)
+      ..sort((a, b) {
+        if (a.isPinned != b.isPinned) {
+          return a.isPinned ? -1 : 1;
+        }
+        return b.updatedAt.compareTo(a.updatedAt);
+      });
+    return List.unmodifiable(sorted);
+  }
+
   int get totalCount => _members.length;
+  int get totalNotesCount => _notes.length;
 
   INotificationService get notificationService => _notificationService;
   VoiceAssistantService get voiceService => _voiceService;
@@ -216,11 +230,13 @@ class FamilyController extends ChangeNotifier {
       _voiceSettings = await _storageService.loadVoiceSettings();
       _voiceService.updateCachedSettings(_voiceSettings);
       _members = await _storageService.loadMembers();
+      _notes = await _storageService.loadNotes();
 
       await _notificationService.syncAllNotifications(_members);
     } catch (e) {
       debugPrint('Error loading local members: $e');
       _members = [];
+      _notes = [];
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -313,6 +329,7 @@ class FamilyController extends ChangeNotifier {
     final success = await _storageService.clearAll();
     if (success) {
       _members.clear();
+      _notes.clear();
       _userName = 'Kriti';
       _notificationClearDate = null;
       await _notificationService.cancelAllNotifications();
@@ -320,6 +337,85 @@ class FamilyController extends ChangeNotifier {
       return true;
     }
     return false;
+  }
+
+  AppNote? getNoteById(String id) {
+    try {
+      return _notes.firstWhere((n) => n.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> addNote(AppNote note) async {
+    try {
+      _notes.add(note);
+      final saved = await _storageService.saveNotes(_notes);
+      if (saved) {
+        notifyListeners();
+        return true;
+      }
+      _notes.removeWhere((n) => n.id == note.id);
+      return false;
+    } catch (e) {
+      debugPrint('Error adding note: $e');
+      return false;
+    }
+  }
+
+  Future<bool> updateNote(AppNote updatedNote) async {
+    try {
+      final index = _notes.indexWhere((n) => n.id == updatedNote.id);
+      if (index == -1) return false;
+      final previous = _notes[index];
+      _notes[index] = updatedNote.copyWith(updatedAt: DateTime.now());
+      final saved = await _storageService.saveNotes(_notes);
+      if (saved) {
+        notifyListeners();
+        return true;
+      }
+      _notes[index] = previous;
+      return false;
+    } catch (e) {
+      debugPrint('Error updating note: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteNote(String id) async {
+    try {
+      final index = _notes.indexWhere((n) => n.id == id);
+      if (index == -1) return false;
+      final removed = _notes.removeAt(index);
+      final saved = await _storageService.saveNotes(_notes);
+      if (saved) {
+        notifyListeners();
+        return true;
+      }
+      _notes.insert(index, removed);
+      return false;
+    } catch (e) {
+      debugPrint('Error deleting note: $e');
+      return false;
+    }
+  }
+
+  Future<bool> toggleNotePin(String id) async {
+    final note = getNoteById(id);
+    if (note == null) return false;
+    return updateNote(note.copyWith(isPinned: !note.isPinned));
+  }
+
+  Future<bool> toggleChecklistEntry(String noteId, String entryId) async {
+    final note = getNoteById(noteId);
+    if (note == null) return false;
+    final updatedItems = note.checklist.map((entry) {
+      if (entry.id == entryId) {
+        return entry.copyWith(isDone: !entry.isDone);
+      }
+      return entry;
+    }).toList();
+    return updateNote(note.copyWith(checklist: updatedItems));
   }
 
   /// Export backup JSON

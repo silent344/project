@@ -15,9 +15,6 @@ class AppBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFFFF6B6B);
-    const unselectedColor = Color(0xFF9CA3AF);
-
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -33,44 +30,26 @@ class AppBottomNavBar extends StatelessWidget {
         top: false,
         child: Container(
           height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              // Home Tab
-              AnimatedScaleButton(
-                onPressed: () => onTabSelected(0),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.home_rounded,
-                        color: currentIndex == 0 ? primaryColor : unselectedColor,
-                        size: 24,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Home',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: currentIndex == 0 ? FontWeight.bold : FontWeight.w500,
-                          color: currentIndex == 0 ? primaryColor : unselectedColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _buildNavTab(
+                index: 0,
+                icon: Icons.home_rounded,
+                label: 'Home',
               ),
-
-              // Center Floating Add Button
+              _buildNavTab(
+                index: 1,
+                icon: Icons.checklist_rounded,
+                label: 'Notes',
+              ),
               AnimatedScaleButton(
                 onPressed: onAddPressed,
                 scaleDown: 0.9,
                 child: Container(
-                  width: 50,
-                  height: 50,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFFF7E67), Color(0xFFFF6B6B)],
@@ -89,39 +68,58 @@ class AppBottomNavBar extends StatelessWidget {
                   child: const Icon(
                     Icons.add_rounded,
                     color: Colors.white,
-                    size: 28,
+                    size: 26,
                   ),
                 ),
               ),
-
-              // More Tab
-              AnimatedScaleButton(
-                onPressed: () => onTabSelected(1),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.grid_view_rounded,
-                        color: currentIndex == 1 ? primaryColor : unselectedColor,
-                        size: 22,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'More',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: currentIndex == 1 ? FontWeight.bold : FontWeight.w500,
-                          color: currentIndex == 1 ? primaryColor : unselectedColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _buildNavTab(
+                index: 2,
+                icon: Icons.record_voice_over_rounded,
+                label: 'Voice',
+              ),
+              _buildNavTab(
+                index: 3,
+                icon: Icons.grid_view_rounded,
+                label: 'More',
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavTab({
+    required int index,
+    required IconData icon,
+    required String label,
+  }) {
+    const primaryColor = Color(0xFFFF6B6B);
+    const unselectedColor = Color(0xFF9CA3AF);
+    final selected = currentIndex == index;
+
+    return AnimatedScaleButton(
+      onPressed: () => onTabSelected(index),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: selected ? primaryColor : unselectedColor,
+              size: 23,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                color: selected ? primaryColor : unselectedColor,
+              ),
+            ),
+          ],
         ),
       ),
     );

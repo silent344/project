@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/family_member.dart';
+import '../models/note_item.dart';
 import '../models/voice_settings.dart';
 import '../utils/image_helper.dart';
 import 'backup_export_result.dart';
@@ -8,6 +9,8 @@ import 'backup_export_result.dart';
 abstract class IStorageService {
   Future<List<FamilyMember>> loadMembers();
   Future<bool> saveMembers(List<FamilyMember> members);
+  Future<List<AppNote>> loadNotes();
+  Future<bool> saveNotes(List<AppNote> notes);
   Future<String> loadUserName();
   Future<bool> saveUserName(String name);
   Future<DateTime?> loadNotificationClearDate();
@@ -25,6 +28,7 @@ abstract class IStorageService {
 
 class StorageService implements IStorageService {
   static const String _storageKey = 'family_members_v1';
+  static const String _notesStorageKey = 'app_notes_v1';
   static const String _userNameKey = 'user_name_v1';
   static const String _notifClearKey = 'notif_clear_v1';
   static const String _voiceSettingsKey = 'voice_settings_v1';
@@ -70,6 +74,44 @@ class StorageService implements IStorageService {
       final jsonList = members.map((m) => m.toJson()).toList();
       final jsonString = jsonEncode(jsonList);
       return await prefs.setString(_storageKey, jsonString);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<List<AppNote>> loadNotes() async {
+    try {
+      final prefs = await _getPrefs();
+      final jsonString = prefs.getString(_notesStorageKey);
+      if (jsonString == null || jsonString.isEmpty) {
+        return [];
+      }
+
+      final dynamic decoded = jsonDecode(jsonString);
+      if (decoded is List) {
+        final List<AppNote> notes = [];
+        for (final item in decoded) {
+          if (item is Map<String, dynamic>) {
+            notes.add(AppNote.fromJson(item));
+          } else if (item is Map) {
+            notes.add(AppNote.fromJson(Map<String, dynamic>.from(item)));
+          }
+        }
+        return notes;
+      }
+      return [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  @override
+  Future<bool> saveNotes(List<AppNote> notes) async {
+    try {
+      final prefs = await _getPrefs();
+      final jsonList = notes.map((n) => n.toJson()).toList();
+      return await prefs.setString(_notesStorageKey, jsonEncode(jsonList));
     } catch (_) {
       return false;
     }
@@ -164,6 +206,7 @@ class StorageService implements IStorageService {
       final prefs = await _getPrefs();
       await prefs.remove(_userNameKey);
       await prefs.remove(_notifClearKey);
+      await prefs.remove(_notesStorageKey);
       return await prefs.remove(_storageKey);
     } catch (_) {
       return false;
@@ -173,6 +216,7 @@ class StorageService implements IStorageService {
   @override
   Future<String> exportBackupJson() async {
     final members = await loadMembers();
+    final notes = await loadNotes();
     final userName = await loadUserName();
 
     final compressedMembers = <Map<String, dynamic>>[];
@@ -192,6 +236,7 @@ class StorageService implements IStorageService {
       'exportedAt': DateTime.now().toIso8601String(),
       'userName': userName,
       'members': compressedMembers,
+      'notes': notes.map((n) => n.toJson()).toList(),
     };
     return const JsonEncoder.withIndent('  ').convert(backupData);
   }
@@ -264,6 +309,18 @@ class StorageService implements IStorageService {
     final parsedExportedAt =
         rawExportedAt != null ? DateTime.tryParse(rawExportedAt) : null;
 
+    List<AppNote>? parsedNotes;
+    if (decoded['notes'] is List) {
+      parsedNotes = [];
+      for (final item in (decoded['notes'] as List)) {
+        if (item is Map<String, dynamic>) {
+          parsedNotes.add(AppNote.fromJson(item));
+        } else if (item is Map) {
+          parsedNotes.add(AppNote.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+
     return BackupValidationResult(
       isValid: true,
       version: version,
@@ -272,8 +329,10 @@ class StorageService implements IStorageService {
           : null,
       exportedAt: parsedExportedAt,
       members: parsedMembers,
+      notes: parsedNotes,
       memberCount: parsedMembers.length,
       eventCount: totalEvents,
+      noteCount: parsedNotes?.length ?? 0,
     );
   }
 
@@ -298,6 +357,10 @@ class StorageService implements IStorageService {
         );
       }
 
+      if (validated.notes != null) {
+        await saveNotes(validated.notes!);
+      }
+
       if (validated.userName != null && validated.userName!.isNotEmpty) {
         await saveUserName(validated.userName!);
       }
@@ -306,6 +369,7 @@ class StorageService implements IStorageService {
         success: true,
         memberCount: validated.memberCount,
         eventCount: validated.eventCount,
+        noteCount: validated.noteCount,
       );
     } catch (e) {
       return BackupRestoreResult(

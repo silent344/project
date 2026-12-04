@@ -11,6 +11,8 @@ class VoiceReminderSettings {
   final bool allowUpcomingReminders;
   final bool playWhenBackground;
   final bool playWhenLocked;
+  final bool rimmiHandsFreeEnabled;
+  final bool rimmiBackgroundWakeEnabled;
 
   const VoiceReminderSettings({
     this.enabled = true,
@@ -23,6 +25,8 @@ class VoiceReminderSettings {
     this.allowUpcomingReminders = true,
     this.playWhenBackground = true,
     this.playWhenLocked = true,
+    this.rimmiHandsFreeEnabled = false,
+    this.rimmiBackgroundWakeEnabled = false,
   });
 
   bool get isHindi => languageCode.toLowerCase().startsWith('hi');
@@ -67,6 +71,8 @@ class VoiceReminderSettings {
     bool? allowUpcomingReminders,
     bool? playWhenBackground,
     bool? playWhenLocked,
+    bool? rimmiHandsFreeEnabled,
+    bool? rimmiBackgroundWakeEnabled,
   }) {
     return VoiceReminderSettings(
       enabled: enabled ?? this.enabled,
@@ -80,6 +86,10 @@ class VoiceReminderSettings {
           allowUpcomingReminders ?? this.allowUpcomingReminders,
       playWhenBackground: playWhenBackground ?? this.playWhenBackground,
       playWhenLocked: playWhenLocked ?? this.playWhenLocked,
+      rimmiHandsFreeEnabled:
+          rimmiHandsFreeEnabled ?? this.rimmiHandsFreeEnabled,
+      rimmiBackgroundWakeEnabled:
+          rimmiBackgroundWakeEnabled ?? this.rimmiBackgroundWakeEnabled,
     );
   }
 
@@ -95,6 +105,8 @@ class VoiceReminderSettings {
       'allowUpcomingReminders': allowUpcomingReminders,
       'playWhenBackground': playWhenBackground,
       'playWhenLocked': playWhenLocked,
+      'rimmiHandsFreeEnabled': rimmiHandsFreeEnabled,
+      'rimmiBackgroundWakeEnabled': rimmiBackgroundWakeEnabled,
     };
   }
 
@@ -112,6 +124,9 @@ class VoiceReminderSettings {
       allowUpcomingReminders: json['allowUpcomingReminders'] as bool? ?? true,
       playWhenBackground: json['playWhenBackground'] as bool? ?? true,
       playWhenLocked: json['playWhenLocked'] as bool? ?? true,
+      rimmiHandsFreeEnabled: json['rimmiHandsFreeEnabled'] as bool? ?? false,
+      rimmiBackgroundWakeEnabled:
+          json['rimmiBackgroundWakeEnabled'] as bool? ?? false,
     );
   }
 }

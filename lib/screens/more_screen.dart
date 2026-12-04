@@ -13,7 +13,10 @@ import '../widgets/family_scope.dart';
 import '../widgets/smart_reminder_assistant_sheet.dart';
 import 'all_special_dates_screen.dart';
 import 'family_members_screen.dart';
+import 'news_screen.dart';
+import 'notes_screen.dart';
 import 'voice_settings_screen.dart';
+import 'weather_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -844,6 +847,54 @@ class MoreScreen extends StatelessWidget {
             const SizedBox(height: 20),
 
             // Menu Options List
+            _buildMenuOption(
+              context: context,
+              icon: Icons.checklist_rounded,
+              iconColor: const Color(0xFFFF6B6B),
+              iconBgColor: const Color(0xFFFFF0ED),
+              title: 'Notes & Checklists',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const NotesScreen(showBackButton: true),
+                  ),
+                );
+              },
+            ),
+
+            _buildMenuOption(
+              context: context,
+              icon: Icons.wb_sunny_rounded,
+              iconColor: const Color(0xFFFF6B6B),
+              iconBgColor: const Color(0xFFFFF0ED),
+              title: 'Weather Forecast',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const WeatherScreen(),
+                  ),
+                );
+              },
+            ),
+
+            _buildMenuOption(
+              context: context,
+              icon: Icons.newspaper_rounded,
+              iconColor: const Color(0xFF1A56DB),
+              iconBgColor: const Color(0xFFEFF6FF),
+              title: 'Daily News',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const NewsScreen(),
+                  ),
+                );
+              },
+            ),
+
             _buildMenuOption(
               context: context,
               icon: Icons.record_voice_over_rounded,

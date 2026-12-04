@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/date_category.dart';
+import '../services/rimmi_voice_assistant.dart';
 import '../widgets/birthday_list_item.dart';
 import '../widgets/edit_user_name_dialog.dart';
 import '../widgets/family_scope.dart';
 import '../widgets/member_list_item.dart';
+import '../widgets/news_summary_card.dart';
+import '../widgets/rimmi_assistant_sheet.dart';
 import '../widgets/section_header.dart';
+import '../widgets/weather_summary_card.dart';
 import 'date_category_screen.dart';
 import 'family_members_screen.dart';
 import 'member_details_screen.dart';
@@ -130,6 +134,64 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      ListenableBuilder(
+                        listenable: RimmiVoiceAssistant(),
+                        builder: (context, _) {
+                          final rimmi = RimmiVoiceAssistant();
+                          final active =
+                              rimmi.handsFreeMode || rimmi.isListening;
+                          return Material(
+                            color: active
+                                ? const Color(0xFFFF6B6B)
+                                : Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide(
+                                color: const Color(0xFFFF6B6B)
+                                    .withValues(alpha: active ? 0.0 : 0.25),
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () => showRimmiAssistantSheet(
+                                context,
+                                autoStartListening: true,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      active
+                                          ? Icons.graphic_eq_rounded
+                                          : Icons.mic_rounded,
+                                      size: 17,
+                                      color: active
+                                          ? Colors.white
+                                          : const Color(0xFFFF6B6B),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      active ? 'Rimmi On' : 'Ask Rimmi',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: active
+                                            ? Colors.white
+                                            : const Color(0xFF1E2238),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -172,6 +234,18 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+
+              // Compact Live Weather Summary Card
+              const FadeSlideAnimation(
+                delay: Duration(milliseconds: 400),
+                child: WeatherSummaryCard(),
+              ),
+
+              // Compact Daily News Summary Card
+              const FadeSlideAnimation(
+                delay: Duration(milliseconds: 450),
+                child: NewsSummaryCard(),
               ),
 
               // Section 1: Today's Birthdays

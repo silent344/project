@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/voice_settings.dart';
+import '../services/rimmi_voice_assistant.dart';
 import '../services/voice_assistant_service.dart';
 import '../services/voice_script_generator.dart';
 import '../widgets/app_background.dart';
 import '../widgets/family_scope.dart';
+import '../widgets/rimmi_assistant_sheet.dart';
 
 class VoiceReminderSettingsScreen extends StatefulWidget {
-  const VoiceReminderSettingsScreen({super.key});
+  final bool showBackButton;
+
+  const VoiceReminderSettingsScreen({
+    super.key,
+    this.showBackButton = true,
+  });
 
   @override
   State<VoiceReminderSettingsScreen> createState() =>
@@ -103,37 +110,197 @@ class _VoiceReminderSettingsScreenState
     final batteryIgnored = _diagnostics['batteryOptimizationIgnored'] == true;
     final ttsReady = _diagnostics['ttsAvailable'] != false;
 
-    return AppBackground(
-      child: Scaffold(
+    final scaffold = Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          systemOverlayStyle: SystemUiOverlayStyle.dark,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 18,
-              color: Color(0xFF1E2238),
-            ),
-            onPressed: () => Navigator.of(context).pop(),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        automaticallyImplyLeading: widget.showBackButton,
+        leading: widget.showBackButton
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 18,
+                  color: Color(0xFF1E2238),
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              )
+            : null,
+        title: const Text(
+          'Voice Reminder Assistant',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF1E2238),
           ),
-          title: const Text(
-            'Voice Reminder Assistant',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1E2238),
-            ),
-          ),
-          centerTitle: true,
         ),
-        body: SafeArea(
+        centerTitle: widget.showBackButton,
+      ),
+      body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
+              // Rimmi Checklist & Notes Voice Assistant Card
+              _buildCard(
+                child: ListenableBuilder(
+                  listenable: RimmiVoiceAssistant(),
+                  builder: (context, _) {
+                    final rimmi = RimmiVoiceAssistant();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFFF6B6B),
+                                    Color(0xFFFF8A80),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                rimmi.isListening
+                                    ? Icons.graphic_eq_rounded
+                                    : Icons.mic_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Rimmi Voice Commands',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF1E2238),
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Say "Hey Rimmi, I bought bananas, what\'s next?"',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () => showRimmiAssistantSheet(
+                                  context,
+                                  autoStartListening: true,
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFFF6B6B),
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.mic_rounded, size: 18),
+                                label: const Text(
+                                  'Talk to Rimmi',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            FilterChip(
+                              selected: rimmi.handsFreeMode,
+                              label: Text(
+                                rimmi.handsFreeMode
+                                    ? 'Hey Rimmi On'
+                                    : 'Hey Rimmi Off',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: rimmi.handsFreeMode
+                                      ? Colors.white
+                                      : const Color(0xFF1E2238),
+                                ),
+                              ),
+                              selectedColor: const Color(0xFFFF6B6B),
+                              backgroundColor: const Color(0xFFFFF0ED),
+                              side: BorderSide.none,
+                              showCheckmark: false,
+                              onSelected: (val) {
+                                rimmi.attachController(
+                                  FamilyScope.read(context),
+                                );
+                                rimmi.setHandsFreeMode(val);
+                              },
+                            ),
+                          ],
+                        ),
+                        if (rimmi.isBackgroundWakeSupported) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF8F6),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Listen when app minimized (Phone Nearby)',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF1E2238),
+                                    ),
+                                  ),
+                                ),
+                                Switch(
+                                  value: rimmi.backgroundWakeEnabled,
+                                  activeTrackColor: const Color(0xFFFF6B6B),
+                                  onChanged: (val) {
+                                    rimmi.attachController(
+                                      FamilyScope.read(context),
+                                    );
+                                    rimmi.setBackgroundWakeEnabled(val);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+
               // Master Toggle Card
               _buildCard(
                 child: Column(
@@ -593,8 +760,12 @@ class _VoiceReminderSettingsScreenState
             ],
           ),
         ),
-      ),
-    );
+      );
+
+    if (widget.showBackButton) {
+      return AppBackground(child: scaffold);
+    }
+    return scaffold;
   }
 
   Widget _buildCard({required Widget child}) {
